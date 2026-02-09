@@ -3,6 +3,7 @@
 
  const languages = [
      { name: 'Arabic (Arabic)', id: 'arabic', wip: true },
+     { name: 'Bopomofo (Chinese)', id: 'bopomofo' },
      { name: 'Cyrillic (Russian)', id: 'russian' },
      { name: 'Devanagari (Hindi)', id: 'hindi', wip: true },
      { name: 'Greek (Greek)', id: 'greek', wip: true },
