@@ -1,0 +1,91 @@
+# LearnAScript - Architecture Reference
+
+## Project Overview
+SvelteKit-based language learning web app for teaching writing scripts (alphabets) via flashcard quizzes. Deployed at learnascript.xyz (Netlify). Currently supports Russian Cyrillic, Japanese Hiragana/Katakana.
+
+## Tech Stack
+- **SvelteKit** (next branch, file-based routing) + Svelte 3.48 + Vite 3.1
+- **TypeScript 4.5** with allowJs (mixed JS/TS codebase)
+- **papaparse** for CSV parsing, **svelte-mui** for components
+- **pnpm** (engine-strict enforced)
+- **Note**: rxdb/rxjs installed but completely unused (TODO: progress persistence)
+
+## Critical Architecture Patterns
+
+### 1. CSV-Based Data Model
+- All language data in `/static/langs/*.csv` (client-side parsed)
+- **Russian**: `char, char2, Scholarly, roman` (char2 = lowercase variant)
+- **Japanese**: `char, roman, ipa`
+- Answer checking uses `roman` field (case-insensitive)
+
+### 2. Chart Component Routing
+`src/lib/Chart/Chart.svelte` dispatches to layout components via Map:
+- `JP.svelte`: Hardcoded 5×11 gojūon grid with null placeholders
+- `Euro.svelte`: Simple linear list for alphabetic scripts
+- Extend by adding new layout components + pathMap entries
+
+### 3. Quiz Logic (`src/lib/Quiz.svelte`)
+- Auto-progression via reactive `$: checkInput(state.input)`
+- Scoring: `(completed - revealed) / total`
+- Anti-repeat prevents same char appearing consecutively
+- Reveal doesn't fail question (numeric `revealed = 1` flag)
+- `options.cases`: Controls if uppercase/lowercase quizzed separately (currently hardcoded to 1)
+
+### 4. State Management
+- Global state = dark mode only (`src/lib/state.js`)
+- Component state = local variables with Svelte reactivity
+- No complex store patterns needed
+
+### 5. Dark Mode
+- CSS custom properties for theming
+- Dual background images with opacity transition
+- Preloads both backgrounds before toggle to prevent flash
+
+## Key File Locations
+
+**Entry Points:**
+- `src/routes/+page.svelte` - Homepage (language selector)
+- `src/routes/study/[lang]/+page.svelte` - Study page (quiz UI)
+- `src/routes/+layout.svelte` - Root layout (header/footer)
+
+**Core Components:**
+- `src/lib/Quiz.svelte` - Main quiz engine
+- `src/lib/Chart/Chart.svelte` - Layout dispatcher
+- `src/lib/Info.svelte` - Character detail panel
+- `src/lib/util.js` - CSV loading utility
+
+**Configuration:**
+- `vite.config.js`, `svelte.config.js` - Minimal configs
+- Uses `@sveltejs/adapter-auto` for deployment
+
+## Non-Obvious Gotchas
+
+1. **JP Layout Hardcoded**: `JP.svelte` has explicit gojūon ordering with nulls for empty cells
+2. **Two-Case System**: Russian has both cases in CSV but quiz randomly picks one (determined by `options.cases`)
+3. **Answer Matching**: `.toLowerCase()` comparison against `roman` field only (no fuzzy matching)
+4. **Pointer Events**: Uses `on:pointerenter/leave` with `isPrimary` check (not mouse events)
+5. **No Persistence**: User progress not saved anywhere yet
+6. **Static Site**: No SSR/backend, all data fetched client-side
+
+## Adding New Languages
+
+1. Create `/static/langs/{langname}.csv` with appropriate schema
+2. Add entry to `src/routes/+page.svelte` language list
+3. Choose/create Chart layout component for the script type
+4. Add mapping in `Chart.svelte` pathMap
+5. Optional: Create custom `{langname}-order.csv` for grid layouts
+
+## Development Commands
+```bash
+pnpm dev      # Dev server
+pnpm build    # Production build
+pnpm check    # Type checking
+pnpm lint     # ESLint
+```
+
+## Important Conventions
+- SvelteKit uses `+page.svelte`, `+layout.svelte` naming
+- Dynamic routes: `[param]` syntax
+- Module aliases: `$lib/`, `$app/`
+- Components = PascalCase, utilities = camelCase
+- CSS: Component-scoped `<style>` + global `routes/style.css`
