@@ -4,6 +4,7 @@ This guide provides a comprehensive checklist for implementing IPA (Internationa
 
 ***CRITICAL*** Read this file, do the first item on the checklist, and then edit ADDING_PHONETICS.md (this file) to check the item off the list. Do not ask if you should do it, just do it.
 ***CRITICAL*** After doing an item, write a git commit message to the .git/COMMIT_EDITMSG file about what you did
+***CRITICAL*** After each step, if you think it requires more work then add more todo items to the end of the list
 
 ## Overview
 
@@ -101,18 +102,18 @@ The Web Speech API provides text-to-speech capabilities through the browser's na
 
 ### Phase 2: CSV Schema Updates
 
-- [ ] Add `ipa` column to `static/langs/russian.csv`
-  - [ ] Research standard Russian phoneme IPA symbols
-  - [ ] Populate IPA values for all Russian characters
-  - [ ] Verify uppercase and lowercase share same IPA
-- [ ] Add `ipa` column to `static/langs/greek.csv`
-  - [ ] Research Modern Greek IPA transcriptions
-  - [ ] Populate IPA values for all Greek characters
-  - [ ] Verify uppercase and lowercase share same IPA
-- [ ] Add `ipa` column to `static/langs/armenian.csv`
-  - [ ] Research Armenian IPA transcriptions
-  - [ ] Populate IPA values for all Armenian characters
-  - [ ] Verify uppercase and lowercase share same IPA (if applicable)
+- [x] Add `ipa` column to `static/langs/russian.csv`
+  - [x] Research standard Russian phoneme IPA symbols
+  - [x] Populate IPA values for all Russian characters
+  - [x] Verify uppercase and lowercase share same IPA
+- [x] Add `ipa` column to `static/langs/greek.csv`
+  - [x] Research Modern Greek IPA transcriptions
+  - [x] Populate IPA values for all Greek characters
+  - [x] Verify uppercase and lowercase share same IPA
+- [x] Add `ipa` column to `static/langs/armenian.csv`
+  - [x] Research Armenian IPA transcriptions
+  - [x] Populate IPA values for all Armenian characters
+  - [x] Verify uppercase and lowercase share same IPA (if applicable)
 - [ ] Add `ipa` column to `static/langs/georgian.csv`
   - [ ] Research Georgian IPA transcriptions
   - [ ] Populate IPA values for all Georgian characters
