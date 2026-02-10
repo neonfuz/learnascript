@@ -1,22 +1,31 @@
 # Adding Phonetic Pronunciation to LearnAScript
 
-This guide provides a comprehensive checklist for implementing IPA (International Phonetic Alphabet) pronunciation support across all languages in LearnAScript, with audio playback using mespeak.
+This guide provides a comprehensive checklist for implementing IPA (International Phonetic Alphabet) pronunciation support across all languages in LearnAScript, with audio playback using the Web Speech API.
+
+***CRITICAL*** Read this file, do the first item on the checklist, and then edit ADDING_PHONETICS.md (this file) to check the item off the list. Do not ask if you should do it, just do it.
 
 ## Overview
 
 This implementation will:
 - Add IPA pronunciation data to all language CSV files
-- Integrate mespeak text-to-speech library for pronunciation playback
+- Integrate Web Speech API for pronunciation playback
 - Add pronunciation buttons to both the Info panel (character chart) and Quiz component
-- Gracefully fallback when IPA data is unavailable or pronunciation fails
+- Gracefully fallback when IPA data is unavailable or Web Speech API is unsupported
 
 ## Implementation Checklist
 
 ### Phase 1: Research & Preparation
 
-- [ ] Research mespeak capabilities and IPA symbol support
-- [ ] Test mespeak with sample IPA strings to verify pronunciation quality
-- [ ] Document mespeak limitations for non-English phonemes
+- [x] Research Web Speech API capabilities and language support
+  - **CRITICAL FINDING:** Web Speech API provides native browser TTS with broad language support
+  - Available voices vary by browser/OS but typically include: ar, bg, ca, cs, da, de, el, en, en-AU, en-GB, en-US, eo, es, fi, fil, fr, he, hi, hr, hu, id, it, ja, ko, lv, nl, no, pl, pt, ro, ru, sk, sl, sv, th, tr, uk, vi, zh
+  - **Target language support:** Russian (ru), Japanese (ja), Korean (ko), Thai (th), Arabic (ar), and many more
+  - IPA support approach:
+    1. Use romanization field for pronunciation when IPA symbols aren't directly supported
+    2. Map common IPA symbols to approximate phonetic spellings as fallback
+    3. Leverage native language voices when available for accurate pronunciation
+- [x] Update this document to use use the Web Speech API instead of mespeak
+- [ ] Document Web Speech API limitations and browser variations
 - [ ] Research standard IPA sources for each script:
   - [ ] Russian Cyrillic IPA transcriptions
   - [ ] Greek IPA transcriptions
@@ -56,22 +65,23 @@ This implementation will:
 - [ ] Update ADDING_LANGUAGES.md to require `ipa` column for all new languages
 - [ ] Update AGENTS.md CSV schema documentation to include IPA field
 
-### Phase 3: Package Installation
+### Phase 3: Web Speech API Setup
 
-- [ ] Install mespeak package: `pnpm add mespeak`
-- [ ] Verify mespeak installation works correctly
-- [ ] Test mespeak basic functionality with English text
-- [ ] Test mespeak with IPA symbols to identify supported/unsupported phonemes
-- [ ] Document any mespeak IPA limitations discovered
+- [ ] Verify Web Speech API availability in target browsers
+- [ ] Test basic speech synthesis with English text
+- [ ] Test speech synthesis with target languages (Russian, Japanese, etc.)
+- [ ] Identify any language-specific pronunciation quirks
+- [ ] Document browser compatibility and limitations
 
 ### Phase 4: Pronunciation Service Module
 
 - [ ] Create `src/lib/pronunciation.js` utility module
-- [ ] Implement `initializeMespeak()` function to load mespeak
-- [ ] Implement `pronounce(ipaString)` function with error handling
-- [ ] Add graceful fallback for unsupported IPA symbols
+- [ ] Implement `initializeSpeechSynthesis()` function to set up Web Speech API
+- [ ] Implement `pronounce(text, language)` function with error handling
+- [ ] Add graceful fallback when Web Speech API is unavailable
+- [ ] Add language detection based on current study language
 - [ ] Add error logging for debugging pronunciation issues
-- [ ] Test pronunciation service with various IPA strings
+- [ ] Test pronunciation service with various languages
 - [ ] Add TypeScript type definitions if needed (create `.d.ts` file)
 
 ### Phase 5: UI Component Updates - Info Panel
@@ -102,16 +112,16 @@ This implementation will:
   ```bash
   for f in static/langs/*.csv; do head -1 "$f" | grep -q "ipa" || echo "Missing IPA: $f"; done
   ```
-- [ ] Test pronunciation for Russian characters
-- [ ] Test pronunciation for Greek characters
-- [ ] Test pronunciation for Armenian characters
-- [ ] Test pronunciation for Georgian characters
-- [ ] Test pronunciation for Hangul characters
-- [ ] Test pronunciation for Thai characters
-- [ ] Test pronunciation for Japanese Hiragana
-- [ ] Test pronunciation for Japanese Katakana
-- [ ] Test pronunciation for Bopomofo
-- [ ] Test pronunciation for Arabic
+- [ ] Test pronunciation for Russian characters (using ru voice)
+- [ ] Test pronunciation for Greek characters (using el voice)
+- [ ] Test pronunciation for Armenian characters (if voice available)
+- [ ] Test pronunciation for Georgian characters (if voice available)
+- [ ] Test pronunciation for Hangul characters (using ko voice)
+- [ ] Test pronunciation for Thai characters (using th voice)
+- [ ] Test pronunciation for Japanese Hiragana (using ja voice)
+- [ ] Test pronunciation for Japanese Katakana (using ja voice)
+- [ ] Test pronunciation for Bopomofo (using zh voice)
+- [ ] Test pronunciation for Arabic (using ar voice)
 - [ ] Verify graceful fallback when IPA is empty/missing
 - [ ] Verify pronunciation works in both Info panel and Quiz
 - [ ] Test on different browsers (Chrome, Firefox, Safari)
@@ -131,9 +141,8 @@ This implementation will:
 
 ### Phase 9: Future Enhancements (Optional)
 
-- [ ] Research alternative TTS libraries if mespeak IPA support is limited
-- [ ] Consider Web Speech API as alternative/fallback
-- [ ] Add pronunciation speed control
+- [ ] Add pronunciation speed control (SpeechSynthesisUtterance.rate)
+- [ ] Add voice selection dropdown for languages with multiple voices
 - [ ] Add option to auto-play pronunciation on quiz question load
 - [ ] Implement pronunciation practice mode (speak & compare)
 - [ ] Add visual waveform/animation during pronunciation
@@ -172,19 +181,26 @@ char,char2,Scholarly,roman,ipa
 
 ```javascript
 // src/lib/pronunciation.js
-export async function initializeMespeak() {
-    // Load mespeak library and voice data
+export async function initializeSpeechSynthesis() {
+    // Initialize Web Speech API and load voices
 }
 
-export function pronounce(ipaString, options = {}) {
-    // Play pronunciation of IPA string
+export function pronounce(text, options = {}) {
+    // Play pronunciation using Web Speech API
+    // text: string to speak (romanization or IPA approximation)
+    // options: { lang: 'ru', rate: 1.0, pitch: 1.0 }
     // Returns: Promise that resolves when playback completes
     // Throws: Error if pronunciation fails
 }
 
 export function isAvailable() {
-    // Check if pronunciation is available
+    // Check if Web Speech API is available
     // Returns: boolean
+}
+
+export function getVoicesForLanguage(langCode) {
+    // Get available voices for a specific language
+    // Returns: SpeechSynthesisVoice[]
 }
 ```
 
@@ -194,17 +210,28 @@ export function isAvailable() {
 <script>
 import { pronounce } from '$lib/pronunciation';
 
+// Language code mapping for Web Speech API
+const langMap = {
+    'russian': 'ru',
+    'japanese': 'ja',
+    'korean': 'ko',
+    'arabic': 'ar',
+    'thai': 'th',
+    'greek': 'el',
+    // ... add more as needed
+};
+
 async function handlePronounce() {
-    if (!info?.ipa) return;
+    if (!info?.roman) return;
     try {
-        await pronounce(info.ipa);
+        await pronounce(info.roman, { lang: langMap[language] || 'en' });
     } catch (err) {
         console.warn('Pronunciation failed:', err);
     }
 }
 </script>
 
-<button on:click={handlePronounce} disabled={!info?.ipa}>
+<button on:click={handlePronounce} disabled={!info?.roman}>
     🔊
 </button>
 ```
@@ -268,9 +295,9 @@ done
 - International Phonetic Association: https://www.internationalphoneticassociation.org/
 - IPA Chart with audio: https://www.ipachart.com/
 
-### mespeak Documentation
-- GitHub: https://github.com/kripken/speak.js
-- Demo: http://www.masswerk.at/mespeak/
+### Web Speech API Documentation
+- MDN: https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API
+- Can I use: https://caniuse.com/speech-synthesis
 
 ### Language-Specific IPA Resources
 - **Russian**: Russian phonology Wikipedia page
@@ -284,12 +311,14 @@ done
 
 ## Notes
 
-- Mespeak uses the eSpeak engine, which is primarily designed for English TTS
-- IPA pronunciation may not be perfectly accurate for all phonemes
+- Web Speech API uses the browser's native TTS engine (varies by platform)
+- Voice quality and availability vary by browser and operating system
 - Consider this a learning aid, not a replacement for hearing native speakers
 - Future versions may incorporate native speaker audio recordings
-- Graceful fallback ensures the app works even when pronunciation is unavailable
+- Graceful fallback ensures the app works even when Web Speech API is unavailable
 - The `ipa` field is optional in the CSV but recommended for all characters
+- Primary pronunciation uses the `roman` field with appropriate language voice
+- IPA display serves as a reference for phonetic representation
 
 ## Success Criteria
 
@@ -297,8 +326,8 @@ When this implementation is complete:
 - ✅ All CSV files have an `ipa` column
 - ✅ All characters have appropriate IPA transcriptions
 - ✅ Pronunciation buttons appear in Info panel and Quiz
-- ✅ Clicking pronunciation button plays audio via mespeak
-- ✅ UI gracefully handles missing IPA data
+- ✅ Clicking pronunciation button plays audio via Web Speech API
+- ✅ UI gracefully handles browsers without Web Speech API support
 - ✅ No errors in console during normal usage
 - ✅ Documentation is updated
 - ✅ Code passes linting and type checking
