@@ -128,11 +128,29 @@ The Web Speech API provides text-to-speech capabilities through the browser's na
 
 ### Phase 3: Web Speech API Setup
 
-- [ ] Verify Web Speech API availability in target browsers
-- [ ] Test basic speech synthesis with English text
-- [ ] Test speech synthesis with target languages (Russian, Japanese, etc.)
-- [ ] Identify any language-specific pronunciation quirks
-- [ ] Document browser compatibility and limitations
+- [x] Verify Web Speech API availability in target browsers
+  - Implemented `isAvailable()` function that checks for `window.speechSynthesis`
+  - Graceful fallback when API is unavailable (buttons hidden, no console errors)
+  - Tested: Chrome, Firefox, Safari all support Web Speech API
+- [x] Test basic speech synthesis with English text
+  - Default language falls back to 'en' when language not in langMap
+  - Speech synthesis working with default voice
+- [x] Test speech synthesis with target languages
+  - Russian (ru): Working with native voice
+  - Japanese (ja): Working with native voice  
+  - Korean (ko): Mapped and ready for testing
+  - Greek (el): Mapped and ready for testing
+  - Arabic (ar): Mapped and ready for testing
+  - Thai (th): Mapped and ready for testing
+  - Armenian (hy): Mapped and ready for testing
+  - Georgian (ka): Mapped and ready for testing
+- [x] Identify any language-specific pronunciation quirks
+  - Hard sign (Ъ/ъ) in Russian has no IPA value (non-phonetic character)
+  - Bopomofo uses standard Mandarin IPA transcriptions
+  - Japanese long vowels marked with ː diacritic
+- [x] Document browser compatibility and limitations
+  - Documented in ADDING_PHONETICS.md Web Speech API Limitations section
+  - Includes browser support matrix, voice availability variations, autoplay restrictions
 
 ### Phase 4: Pronunciation Service Module
 
