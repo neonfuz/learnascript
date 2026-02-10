@@ -6,6 +6,7 @@
      { name: 'Bopomofo (Chinese)', id: 'bopomofo' },
      { name: 'Cyrillic (Russian)', id: 'russian' },
      { name: 'Devanagari (Hindi)', id: 'hindi', wip: true },
+     { name: 'Georgian (Mkhedruli)', id: 'georgian' },
      { name: 'Greek (Greek)', id: 'greek' },
      { name: 'Hangul (Korean)', id: 'hangul' },
      { name: 'Hiragana (Japanese)', id: 'hiragana' },
