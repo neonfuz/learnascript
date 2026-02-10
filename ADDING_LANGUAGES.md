@@ -18,16 +18,16 @@ Create `/static/langs/{langname}.csv` with appropriate schema:
 
 **For scripts WITHOUT case variants (Japanese, Bopomofo, etc.):**
 ```csv
-char,roman,ipa
-あ,a,a
-い,i,i
+char,roman,ipa,pronunciation
+あ,a,a,
+い,i,i,
 ```
 
 **For scripts WITH uppercase/lowercase (Russian, Greek, etc.):**
 ```csv
-char,char2,Scholarly,roman,ipa
-А,а,a,a,a
-Б,б,b,b,b
+char,char2,Scholarly,roman,ipa,pronunciation
+А,а,a,a,a,
+Б,б,b,b,b,
 ```
 
 **Field definitions:**
@@ -36,6 +36,7 @@ char,char2,Scholarly,roman,ipa
 - `Scholarly`: Academic romanization (optional, for display only)
 - `roman`: Transliteration used for answer checking (must be typable!)
 - `ipa`: IPA (International Phonetic Alphabet) transcription for pronunciation display (required)
+- `pronunciation` (optional): Pronounceable text for speech synthesis. Use when `roman` contains typing-optimized values (e.g., Arabic chat alphabet: 7, 9, 3) that speech engines can't pronounce correctly. Should contain phonetic romanization or native script characters that produce correct pronunciation.
 
 #### CRITICAL Romanization Requirements
 

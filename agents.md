@@ -14,10 +14,11 @@ SvelteKit-based language learning web app for teaching writing scripts (alphabet
 
 ### 1. CSV-Based Data Model
 - All language data in `/static/langs/*.csv` (client-side parsed)
-- **Russian (bicameral)**: `char, char2, Scholarly, roman, ipa` (char2 = lowercase variant)
-- **Japanese (unicameral)**: `char, roman, ipa`
+- **Russian (bicameral)**: `char, char2, Scholarly, roman, ipa, pronunciation` (char2 = lowercase variant)
+- **Japanese (unicameral)**: `char, roman, ipa, pronunciation`
 - Answer checking uses `roman` field (case-insensitive)
 - **ipa** field: IPA phonetic transcription for pronunciation display (required for all languages)
+- **pronunciation** field (optional): Pronounceable text for speech synthesis. Used when `roman` field contains typing-optimized romanizations that don't work well for speech (e.g., Arabic chat alphabet). Priority: pronunciation > roman > char
 
 ### 2. Chart Component Routing
 `src/lib/Chart/Chart.svelte` dispatches to layout components via Map:
