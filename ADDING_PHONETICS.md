@@ -251,7 +251,7 @@ The Web Speech API provides text-to-speech capabilities through the browser's na
 
 ### Phase 8: Documentation & Cleanup
 
-- [ ] Update README.md with pronunciation feature description
+- [x] Update README.md with pronunciation feature description
 - [ ] Document IPA sources used in this file (add appendix)
 - [ ] Add pronunciation usage instructions to UI (tooltip or help text)
 - [x] Remove any debug logging from pronunciation service
