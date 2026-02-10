@@ -3,8 +3,8 @@
 ## Overview
 This document outlines the plan for adding new writing scripts to LearnAScript, ordered by implementation difficulty. Each script has been evaluated based on technical feasibility, including romanization complexity, layout requirements, and integration effort.
 
-***CRITICAL*** ONLY do a single task off this checklist, and then check it off as done by editing this file.
-***CRITICAL*** Do not ask if you should start implementing the changes, just do it!
+***CRITICAL*** Do not ask what to do. Always do the first task off the list, edit this file to check it as complete, and then stop
+***CRITICAL*** Do not ask what to do. Always do the first task off the list, edit this file to it as complete, and then stop. 
 
 ## General Process for Adding Any Script
 
@@ -87,7 +87,7 @@ See [ADDING_LANGUAGES.md](ADDING_LANGUAGES.md) for comprehensive implementation 
 - **Romanization:** Standard system is fully typable
 
 #### 4. Armenian Alphabet - **MODERATE** (6-8 hours)
-- [ ] **Implementation steps:**
+- [x] **Implementation steps:**
   - Create `armenian.csv` with 38 letters (uppercase + lowercase)
   - Can reuse `Euro.svelte` layout (has case variants)
   - Schema: `char,char2,Scholarly,roman`

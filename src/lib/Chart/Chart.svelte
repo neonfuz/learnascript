@@ -7,15 +7,16 @@
  export let chars;
  export let lang;
  export let info;
- const pathMap = new Map([
-     ['bopomofo', Bopomofo],
-     ['georgian', Georgian],
-     ['greek', Euro],
-     ['hangul', Hangul],
-     ['russian', Euro],
-     ['hiragana', JP],
-     ['katakana', JP],
- ])
+	const pathMap = new Map([
+		['armenian', Euro],
+		['bopomofo', Bopomofo],
+		['georgian', Georgian],
+		['greek', Euro],
+		['hangul', Hangul],
+		['russian', Euro],
+		['hiragana', JP],
+		['katakana', JP],
+	])
  $: component = pathMap.get(lang);
 </script>
 

@@ -1,17 +1,18 @@
 <script>
  import Quiz from '$lib/Quiz.svelte';
 
- const languages = [
-     { name: 'Arabic (Arabic)', id: 'arabic', wip: true },
-     { name: 'Bopomofo (Chinese)', id: 'bopomofo' },
-     { name: 'Cyrillic (Russian)', id: 'russian' },
-     { name: 'Devanagari (Hindi)', id: 'hindi', wip: true },
-     { name: 'Georgian (Mkhedruli)', id: 'georgian' },
-     { name: 'Greek (Greek)', id: 'greek' },
-     { name: 'Hangul (Korean)', id: 'hangul' },
-     { name: 'Hiragana (Japanese)', id: 'hiragana' },
-     { name: 'Katakana (Japanese)', id: 'katakana' },
- ];
+	const languages = [
+		{ name: 'Arabic (Arabic)', id: 'arabic', wip: true },
+		{ name: 'Armenian (Armenian)', id: 'armenian' },
+		{ name: 'Bopomofo (Chinese)', id: 'bopomofo' },
+		{ name: 'Cyrillic (Russian)', id: 'russian' },
+		{ name: 'Devanagari (Hindi)', id: 'hindi', wip: true },
+		{ name: 'Georgian (Mkhedruli)', id: 'georgian' },
+		{ name: 'Greek (Greek)', id: 'greek' },
+		{ name: 'Hangul (Korean)', id: 'hangul' },
+		{ name: 'Hiragana (Japanese)', id: 'hiragana' },
+		{ name: 'Katakana (Japanese)', id: 'katakana' },
+	];
  $: categories = {
      ready: languages.filter(({wip}) => !wip),
      wip: languages.filter(({wip}) => wip),
