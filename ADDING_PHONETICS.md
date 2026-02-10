@@ -114,9 +114,10 @@ The Web Speech API provides text-to-speech capabilities through the browser's na
   - [x] Research Armenian IPA transcriptions
   - [x] Populate IPA values for all Armenian characters
   - [x] Verify uppercase and lowercase share same IPA (if applicable)
-- [ ] Add `ipa` column to `static/langs/georgian.csv`
-  - [ ] Research Georgian IPA transcriptions
-  - [ ] Populate IPA values for all Georgian characters
+- [x] Add `ipa` column to `static/langs/georgian.csv`
+  - [x] Research Georgian IPA transcriptions
+  - [x] Populate IPA values for all Georgian characters
+  - [x] Verified: IPA column already exists and values are accurate per Wikipedia Georgian phonology
 - [ ] Add `ipa` column to `static/langs/hangul.csv`
   - [ ] Research Korean Hangul IPA transcriptions
   - [ ] Populate IPA values for all Hangul jamo (consonants/vowels)
