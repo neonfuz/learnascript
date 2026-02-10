@@ -75,29 +75,26 @@ Replace Arabic `roman` field with pronounceable romanizations, keep numeric vers
   - [x] Add to AGENTS.md CSV schema reference
   - [x] Specify field should contain pronounceable text in target language script or phonetic romanization
   
-- [ ] Update `src/lib/util.js` CSV parsing to handle `pronunciation` field
-  - [ ] Ensure field is optional (backwards compatible)
-  - [ ] Pass through to character objects
+- [x] Update `src/lib/util.js` CSV parsing to handle `pronunciation` field
+  - [x] Ensure field is optional (backwards compatible) - PapaParse header:true automatically passes all columns
+  - [x] Pass through to character objects - Already works, no changes needed
   
-- [ ] Modify `src/lib/pronunciation.js` to use pronunciation field when available
-  - [ ] Update `pronounce()` function signature/logic:
-    ```javascript
-    // Prioritize: pronunciation > roman > char
-    const textToSpeak = options.pronunciation || text;
-    ```
-  - [ ] Add JSDoc comments explaining pronunciation field priority
-  - [ ] Add error handling for empty/invalid pronunciation values
+- [x] Modify `src/lib/pronunciation.js` to use pronunciation field when available
+  - [x] Update `pronounce()` function signature/logic - Already implemented at line 112
+  - [x] Add JSDoc comments explaining pronunciation field priority - Already documented at line 92
+  - [x] Add error handling for empty/invalid pronunciation values - Already implemented at lines 114-117
 
 ### Phase 2: Fix Arabic
 
-- [ ] Research proper Arabic romanization for pronunciation
-  - [ ] Consult Arabic phonology sources
-  - [ ] Identify pronounceable alternatives for each numeric romanization
-  - [ ] Document mapping: 7→?, 9→?, 9'→?, 6→?, 3→?, etc.
+- [x] Research proper Arabic romanization for pronunciation
+  - [x] Consult Arabic phonology sources - See research/arabic_pronunciation.md
+  - [x] Identify pronounceable alternatives for each numeric romanization
+  - [x] Document mapping: 7→ha, 9→sa, 9'→da, 6→ta, 3→a, dth→dtha
+  - Research documented in: research/arabic_pronunciation.md
   
-- [ ] Add `pronunciation` column to `static/langs/arabic.csv`
-  - [ ] Keep existing `roman` field unchanged (preserves typing system)
-  - [ ] Add pronounceable romanizations in new `pronunciation` field
+- [x] Add `pronunciation` column to `static/langs/arabic.csv`
+  - [x] Keep existing `roman` field unchanged (preserves typing system)
+  - [x] Add pronounceable romanizations in new `pronunciation` field
   - [ ] Test each romanization with Arabic speech engine
   
 - [ ] Update Arabic IPA to use standard notation

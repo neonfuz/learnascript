@@ -1,9 +1,18 @@
-***CRITICAL*** Read this file, do the first item on the checklist, and then edit this file to check the item off the list. Do not ask if you should do it, just do it.
+***CRITICAL*** Read this file, do the first item on the checklist, and then edit the checklist file to check the item off the list. Do not ask if you should do it, just do it.
 ***CRITICAL*** After doing an item, write a git commit message to the .git/COMMIT_EDITMSG file about what you did
 ***CRITICAL*** After each step, if you think it requires more work then add more todo items to the end of the list
 ***CRITICAL*** When you do research, write your findings into a new file in the 'research' subdirectory and make a reference to it in this file after checking the item off the list
 
-- [x] Update CSV schema documentation to support optional `pronunciation` field
-  - [x] Add to ADDING_LANGUAGES.md documentation
-  - [x] Add to AGENTS.md CSV schema reference
-  - [x] Specify field should contain pronounceable text in target language script or phonetic romanization
+## Current Task: Fix Pronunciation Issues
+See [FIX_PRONUNCIATION.md](FIX_PRONUNCIATION.md) for full implementation checklist.
+
+### Completed
+- [x] Phase 1: Architecture changes (CSV parsing, pronunciation.js, components already support pronunciation field)
+- [x] Phase 2: Added pronunciation column to arabic.csv with pronounceable romanizations (7→ha, 9→sa, 9'→da, 6→ta, 3→a)
+- [x] Created research/arabic_pronunciation.md documenting the Arabic chat alphabet to pronounceable text mapping
+
+### Next Steps (from FIX_PRONUNCIATION.md)
+- [ ] Test Arabic pronunciation in browser with Arabic speech voice
+- [ ] Verify Bopomofo uses Chinese voice (already mapped in pronunciation.js)
+- [ ] Update documentation (ADDING_LANGUAGES.md, AGENTS.md) with pronunciation field info
+
