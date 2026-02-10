@@ -46,6 +46,7 @@ See [ADDING_LANGUAGES.md](ADDING_LANGUAGES.md) for comprehensive implementation 
 - [x] Japanese (Katakana)
 - [x] Bopomofo (Chinese)
 - [x] Greek (Greek)
+- [x] Korean Hangul (Basic Jamo)
 
 ### 📝 Planned Additions
 
@@ -59,8 +60,8 @@ See [ADDING_LANGUAGES.md](ADDING_LANGUAGES.md) for comprehensive implementation 
 - **Why easy:** Bicameral European alphabet, can reuse existing Euro.svelte layout
 - **Romanization:** All typable (alpha, beta, gamma, etc.)
 
-#### 2. Korean Hangul (Basic Jamo) - **EASY** (4-6 hours)
-- [ ] **Implementation steps:**
+#### 2. Korean Hangul (Basic Jamo) - **EASY** (4-6 hours) ✅ COMPLETED
+- [x] **Implementation steps:**
   - Create `hangul.csv` with 24 consonants + 21 vowels
   - Use Revised Romanization of Korean
   - Consonants: `g, n, d, r, m, b, s, ng, j, ch, k, t, p, h` (+ doubled versions)

@@ -1,6 +1,7 @@
 <script>
  import Bopomofo from './Bopomofo.svelte';
  import Euro from './Euro.svelte';
+ import Hangul from './Hangul.svelte';
  import JP from './JP.svelte';
  export let chars;
  export let lang;
@@ -8,6 +9,7 @@
  const pathMap = new Map([
      ['bopomofo', Bopomofo],
      ['greek', Euro],
+     ['hangul', Hangul],
      ['russian', Euro],
      ['hiragana', JP],
      ['katakana', JP],
