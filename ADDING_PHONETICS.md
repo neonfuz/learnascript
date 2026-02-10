@@ -26,7 +26,57 @@ This implementation will:
     2. Map common IPA symbols to approximate phonetic spellings as fallback
     3. Leverage native language voices when available for accurate pronunciation
 - [x] Update this document to use use the Web Speech API instead of mespeak
-- [ ] Document Web Speech API limitations and browser variations
+- [x] Document Web Speech API limitations and browser variations (see limitations section below)
+
+### Web Speech API Limitations & Browser Variations
+
+The Web Speech API provides text-to-speech capabilities through the browser's native speech synthesis engine. However, there are important limitations to consider:
+
+**Browser Support:**
+- Chrome/Chromium: Full support with widest voice selection
+- Firefox: Supported but limited voices (uses OS voices on some platforms)
+- Safari: Supported with system voices only on macOS/iOS
+- Edge: Supported (uses Windows speech engine on desktop)
+
+**Key Limitations:**
+
+1. **Voice Availability Varies by Platform:**
+   - Desktop browsers typically have 100+ voices
+   - Mobile browsers may have only 10-20 system voices
+   - Language coverage varies significantly by OS
+   - Some languages may have no native voice support
+
+2. **Voice Quality Inconsistency:**
+   - Quality ranges from robotic to near-natural depending on voice
+   - Pronunciation accuracy varies, especially for non-native phonemes
+   - Some voices better handle IPA symbols than others
+
+3. **Initialization Requirements:**
+   - Voices may not be immediately available on page load
+   - Must wait for `voiceschanged` event before accessing voice list
+   - First speech utterance may be delayed while voices load
+
+4. **Autoplay Restrictions:**
+   - Browsers require user interaction before allowing speech synthesis
+   - Audio may be blocked in iframes or without user gesture
+   - Safari has stricter autoplay policies than other browsers
+
+5. **Rate Limiting:**
+   - Rapid successive speech requests may queue or be ignored
+   - Some browsers limit concurrent utterances to one
+   - Long text may be truncated on some platforms
+
+6. **IPA Symbol Support:**
+   - Not all IPA symbols are pronounceable by speech engines
+   - Fallback to romanization often produces better results
+   - Special characters may be ignored or mispronounced
+
+**Graceful Fallback Strategy:**
+- Always check `window.speechSynthesis` availability before use
+- Provide visual indicators when pronunciation is unavailable
+- Use romanization as primary input, IPA as display reference
+- Allow users to retry pronunciation if it fails initially
+
 - [ ] Research standard IPA sources for each script:
   - [ ] Russian Cyrillic IPA transcriptions
   - [ ] Greek IPA transcriptions
