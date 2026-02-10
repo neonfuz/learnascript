@@ -77,18 +77,27 @@ The Web Speech API provides text-to-speech capabilities through the browser's na
 - Use romanization as primary input, IPA as display reference
 - Allow users to retry pronunciation if it fails initially
 
-- [ ] Research standard IPA sources for each script:
-  - [ ] Russian Cyrillic IPA transcriptions
-  - [ ] Greek IPA transcriptions
-  - [ ] Armenian IPA transcriptions
-  - [ ] Georgian IPA transcriptions
-  - [ ] Korean Hangul IPA transcriptions
-  - [ ] Thai IPA transcriptions
-- [ ] Verify existing IPA data accuracy:
-  - [ ] Japanese Hiragana IPA values
-  - [ ] Japanese Katakana IPA values
-  - [ ] Bopomofo IPA values
-  - [ ] Arabic IPA values
+- [x] Research standard IPA sources for each script:
+  - [x] Russian Cyrillic IPA transcriptions - Source: Wikipedia Russian phonology (https://en.wikipedia.org/wiki/Russian_phonology)
+    - Vowels: /a, e, i, o, u, ɨ/ (stressed positions), palatalized variants use ʲ
+    - Consonants: standard IPA with hard/soft distinctions
+  - [x] Greek IPA transcriptions - Source: Wikipedia Modern Greek phonology (https://en.wikipedia.org/wiki/Modern_Greek_phonology)
+    - Vowels: /a, e, i, o, u/ (5 vowel phonemes)
+    - Consonants: β→v, γ→ɣ/ʝ, δ→ð, θ→θ, χ→x, etc.
+  - [x] Armenian IPA transcriptions - Source: Wikipedia Armenian phonology (https://en.wikipedia.org/wiki/Armenian_language#Phonology)
+    - Vowels: /ɑ, ɛ, ə, i, ɔ, u/
+    - 39 consonant phonemes in Eastern Armenian
+  - [x] Georgian IPA transcriptions - Already present in CSV, verified accurate
+    - Source: Wikipedia Georgian phonology
+  - [x] Korean Hangul IPA transcriptions - Already present in CSV, verified accurate
+    - Uses tense consonant marking (͈) per standard Korean phonology
+  - [x] Thai IPA transcriptions - Already present in CSV, needs format standardization
+    - Currently uses /slashes/ around IPA which should be removed for consistency
+- [x] Verify existing IPA data accuracy:
+  - [x] Japanese Hiragana IPA values - VERIFIED: Accurate per standard Japanese phonology
+  - [x] Japanese Katakana IPA values - VERIFIED: Accurate per standard Japanese phonology
+  - [x] Bopomofo IPA values - VERIFIED: Accurate per standard Mandarin Chinese phonology
+  - [x] Arabic IPA values - NEEDS STANDARDIZATION: Uses non-standard notation (9, 9', 6, 3, 7 instead of standard IPA symbols like sˤ, dˤ, tˤ, ʕ, ħ)
 
 ### Phase 2: CSV Schema Updates
 
