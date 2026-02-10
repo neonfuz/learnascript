@@ -7,6 +7,7 @@
  export let info;
  const pathMap = new Map([
      ['bopomofo', Bopomofo],
+     ['greek', Euro],
      ['russian', Euro],
      ['hiragana', JP],
      ['katakana', JP],

@@ -1,7 +1,7 @@
 # LearnAScript - Architecture Reference
 
 ## Project Overview
-SvelteKit-based language learning web app for teaching writing scripts (alphabets) via flashcard quizzes. Deployed at learnascript.xyz (Netlify). Currently supports Russian Cyrillic, Japanese Hiragana/Katakana.
+SvelteKit-based language learning web app for teaching writing scripts (alphabets) via flashcard quizzes. Deployed at learnascript.xyz (Netlify). Currently supports Russian Cyrillic, Japanese Hiragana/Katakana, and Bopomofo (Chinese).
 
 ## Tech Stack
 - **SvelteKit** (next branch, file-based routing) + Svelte 3.48 + Vite 3.1
@@ -20,8 +20,9 @@ SvelteKit-based language learning web app for teaching writing scripts (alphabet
 
 ### 2. Chart Component Routing
 `src/lib/Chart/Chart.svelte` dispatches to layout components via Map:
-- `JP.svelte`: Hardcoded 5×11 gojūon grid with null placeholders
-- `Euro.svelte`: Simple linear list for alphabetic scripts
+- `JP.svelte`: Hardcoded 5×11 gojūon grid with null placeholders (Hiragana, Katakana)
+- `Euro.svelte`: Two-row layout for bicameral alphabets (uppercase/lowercase) (Russian)
+- `Bopomofo.svelte`: Custom phonetic grouping layout (Bopomofo only)
 - Extend by adding new layout components + pathMap entries
 
 ### 3. Quiz Logic (`src/lib/Quiz.svelte`)
@@ -69,11 +70,21 @@ SvelteKit-based language learning web app for teaching writing scripts (alphabet
 
 ## Adding New Languages
 
-1. Create `/static/langs/{langname}.csv` with appropriate schema
-2. Add entry to `src/routes/+page.svelte` language list
-3. Choose/create Chart layout component for the script type
-4. Add mapping in `Chart.svelte` pathMap
-5. Optional: Create custom `{langname}-order.csv` for grid layouts
+**See [ADDING_LANGUAGES.md](ADDING_LANGUAGES.md) for comprehensive guide.**
+
+Key requirements when adding new scripts:
+1. **Typable romanizations**: All `roman` field values must use standard keyboard characters only (no ê, ü, etc.)
+2. **Standard romanization**: Use the most widely-accepted system (Pinyin, Hepburn, etc.)
+3. **Culturally-appropriate layouts**: Create custom layout components that follow traditional script organization
+4. **Euro.svelte reuse**: OK for European bicameral alphabets, NOT for non-European scripts
+5. **Shared layout changes**: When modifying Euro/JP layouts, test ALL consumers to ensure no breaking changes
+
+Quick steps:
+1. Create `/static/langs/{langname}.csv` with appropriate schema and typable romanizations
+2. Create custom `src/lib/Chart/{ScriptName}.svelte` layout (or reuse Euro/JP if appropriate)
+3. Add entry to `src/routes/+page.svelte` language list
+4. Import and map layout in `Chart.svelte` pathMap
+5. Test all romanizations are typable and layout follows traditional organization
 
 ## Development Commands
 ```bash
