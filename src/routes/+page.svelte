@@ -12,6 +12,7 @@
 		{ name: 'Hangul (Korean)', id: 'hangul' },
 		{ name: 'Hiragana (Japanese)', id: 'hiragana' },
 		{ name: 'Katakana (Japanese)', id: 'katakana' },
+		{ name: 'Thai (Thai)', id: 'thai' },
 	];
  $: categories = {
      ready: languages.filter(({wip}) => !wip),

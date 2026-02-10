@@ -1,3 +1,4 @@
+
 # Script Addition Plan for LearnAScript
 
 ## Overview
@@ -97,8 +98,8 @@ See [ADDING_LANGUAGES.md](ADDING_LANGUAGES.md) for comprehensive implementation 
 - **Why moderate:** Similar to Greek, can reuse Euro.svelte
 - **Romanization:** Standard romanization is typable
 
-#### 5. Thai Script - **MODERATE** (8-10 hours)
-- [ ] **Implementation steps:**
+#### 5. Thai Script - **MODERATE** (8-10 hours) ✅ COMPLETED
+- [x] **Implementation steps:**
   - Create `thai.csv` with 44 consonants + vowels
   - Use RTGS (Royal Thai General System) romanization
   - Schema: `char,roman,ipa`

@@ -1,9 +1,10 @@
 <script>
- import Bopomofo from './Bopomofo.svelte';
- import Euro from './Euro.svelte';
- import Georgian from './Georgian.svelte';
- import Hangul from './Hangul.svelte';
- import JP from './JP.svelte';
+	import Bopomofo from './Bopomofo.svelte';
+	import Euro from './Euro.svelte';
+	import Georgian from './Georgian.svelte';
+	import Hangul from './Hangul.svelte';
+	import JP from './JP.svelte';
+	import Thai from './Thai.svelte';
  export let chars;
  export let lang;
  export let info;
@@ -16,6 +17,7 @@
 		['russian', Euro],
 		['hiragana', JP],
 		['katakana', JP],
+		['thai', Thai],
 	])
  $: component = pathMap.get(lang);
 </script>
