@@ -38,13 +38,14 @@ char,char2,Scholarly,roman
 
 #### CRITICAL Romanization Requirements
 
-- ✅ Use ONLY standard keyboard characters (a-z, no special chars)
+- ✅ Use ONLY standard keyboard characters (a-z, 0-9, no special chars)
 - ✅ Use the most standard/official romanization system
 - ✅ All romanizations must be typable without special keyboards
 - ❌ NEVER use: ê, ü, ñ, ø, or any accented characters
 - ✅ Use alternatives: ie, v, n, o (respectively)
 - The `roman` field is used for answer checking (case-insensitive)
 - ⚠️ **CRITICAL**: Use transliterations (sound-based), NOT letter names!
+- ⚠️ **CRITICAL**: Each romanization MUST be unique - no duplicates allowed!
 
 **Common Mistake - Letter Names vs. Transliterations:**
 - ❌ WRONG: Greek Α = "alpha", Β = "beta" (these are letter NAMES)
@@ -57,7 +58,29 @@ char,char2,Scholarly,roman
 - Bopomofo ㄝ: Use `ie` not `ê` 
 - Bopomofo ㄩ: Use `v` not `yu` (to avoid conflicts with ㄨ)
 - Greek Θ (theta): Use `th` not `theta`
+- Arabic ح (haa): Use `7` not `h` (to avoid conflict with ه)
+- Arabic ص (sad): Use `9` not `s` (to avoid conflict with س)
 - Test every romanization by typing it yourself!
+
+#### Handling Romanization Conflicts
+
+When multiple characters share the same standard romanization, use these strategies to disambiguate:
+
+**1. Use digraphs for related sounds:**
+- Similar sounds: `th`, `dh`, `kh`, `gh`, `sh` for fricatives
+- Emphatic variants: `dth` for emphatic dh (ظ)
+
+**2. Use numeric substitutes (Arabic chat alphabet convention):**
+- Numbers that visually resemble the character: `7` for ح, `9` for ص, `6` for ط, `3` for ع
+- Add prime/apostrophe for variants: `9'` for ض (emphatic D, variant of ص)
+
+**3. Choose the most standard romanization for common letters, modify rare ones:**
+- Common letter gets simple form: `s` for س (seen)
+- Emphatic/rare variant gets modified form: `9` for ص (sad)
+
+**4. Research the most widely-used system for that script:**
+- For Arabic: Consult ALA-LC, DIN 31635, or Arabic chat alphabet conventions
+- For other scripts: Check Wikipedia's romanization page for that language/script
 
 ### 3. Choose or Create Layout Component
 
@@ -166,11 +189,36 @@ const pathMap = new Map([
 ])
 ```
 
-### 5. Testing Checklist
+### 5. Validation and Testing
+
+#### Pre-Implementation Validation
+
+Before creating layout components, validate your CSV file:
+
+**Check for duplicate romanizations:**
+```bash
+# In the project root, run:
+cut -d',' -f2 static/langs/yourscript.csv | sort | uniq -d
+```
+If this outputs anything besides the header line, you have duplicate romanizations that must be fixed!
+
+**Check for missing characters:**
+```bash
+# View the CSV to ensure all char fields are filled:
+cat static/langs/yourscript.csv
+```
+Look for lines where the character column is empty (e.g., `,roman,ipa` with nothing before first comma).
+
+**Verify typeability:**
+Manually type each romanization in the `roman` column to ensure it requires only standard keyboard keys.
+
+#### Testing Checklist
 
 - [ ] Every character displays correctly in the chart
 - [ ] Hover shows character info panel
 - [ ] All romanizations are typable on standard keyboard
+- [ ] **No duplicate romanizations** (verified with validation command above)
+- [ ] **No missing characters** in the CSV char column
 - [ ] Quiz accepts answers (case-insensitive matching works)
 - [ ] Layout reflects traditional/standard organization for that script
 - [ ] Styling is consistent with other scripts (minimal padding, 300px max-width)
@@ -187,23 +235,49 @@ If you modify `Euro.svelte` or `JP.svelte`, you MUST:
 
 ### Common Pitfalls
 - ❌ Using letter NAMES instead of transliterations (e.g., "alpha" vs "a")
-- ❌ Using Euro.svelte for non-European scripts (like Bopomofo)
+- ❌ **Duplicate romanizations** - multiple characters with same `roman` value (causes `chars.find()` to always return first match)
+- ❌ **Missing characters** in CSV - empty `char` field breaks the layout
+- ❌ Using Euro.svelte for non-European scripts (like Bopomofo or Arabic)
 - ❌ Forgetting to test romanization typeability
 - ❌ Ignoring traditional script organization
 - ❌ Using special characters in romanization (ê, ü, etc.)
 - ❌ Making breaking changes to shared layout components
+- ❌ Not validating CSV before creating layout components
 
 ### Best Practices
 - ✅ Research the script's traditional organization first
 - ✅ Use the most widely-accepted romanization system
+- ✅ **Validate CSV for duplicates and missing data BEFORE creating layout**
+- ✅ Ensure every `roman` value is unique across all characters
 - ✅ Create custom layouts for unique scripts
 - ✅ Test every romanization by typing it yourself
 - ✅ Match the minimal styling of existing components (`.2em` padding, `300px` max-width)
+- ✅ When in doubt about romanization conflicts, consult Wikipedia's romanization page for that script
 
 ## Quick Reference: Existing Layouts
 
 | Layout | Used By | CSV Schema | When to Use |
 |--------|---------|------------|-------------|
-| `Euro.svelte` | Russian | `char,char2,Scholarly,roman` | European bicameral alphabets |
+| `Euro.svelte` | Russian, Greek, Armenian | `char,char2,Scholarly,roman` | European bicameral alphabets |
 | `JP.svelte` | Hiragana, Katakana | `char,roman,ipa` | 5×11 gojūon-style grids |
 | `Bopomofo.svelte` | Bopomofo | `char,roman,ipa` | Bopomofo only (custom phonetic grouping) |
+| `Arabic.svelte` | Arabic | `char,roman,ipa` | Arabic only (RTL abjad layout) |
+| `Georgian.svelte` | Georgian | `char,roman,ipa` | Georgian only (custom layout) |
+| `Hangul.svelte` | Hangul | `char,roman,ipa` | Korean Hangul (custom layout) |
+| `Thai.svelte` | Thai | `char,roman,ipa` | Thai only (custom layout) |
+
+## Appendix: Common Romanization Systems by Script
+
+When implementing a new script, consult these standard romanization systems:
+
+- **Arabic**: ALA-LC, DIN 31635, or Arabic chat alphabet (for ASCII-only)
+- **Chinese (Mandarin)**: Pinyin (official), Wade-Giles (legacy)
+- **Chinese (Taiwanese)**: Bopomofo → Pinyin equivalents, or Tongyong Pinyin
+- **Greek**: ISO 843, ALA-LC
+- **Hebrew**: ISO 259, ALA-LC
+- **Japanese**: Hepburn (most common), Kunrei-shiki (official)
+- **Korean**: Revised Romanization (official), McCune-Reischauer (legacy)
+- **Russian/Cyrillic**: ISO 9, BGN/PCGN, ALA-LC
+- **Thai**: Royal Thai General System (official)
+
+Always verify romanizations are typable with standard ASCII before implementation!

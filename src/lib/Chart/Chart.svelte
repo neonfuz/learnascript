@@ -1,4 +1,5 @@
 <script>
+	import Arabic from './Arabic.svelte';
 	import Bopomofo from './Bopomofo.svelte';
 	import Euro from './Euro.svelte';
 	import Georgian from './Georgian.svelte';
@@ -9,6 +10,7 @@
  export let lang;
  export let info;
 	const pathMap = new Map([
+		['arabic', Arabic],
 		['armenian', Euro],
 		['bopomofo', Bopomofo],
 		['georgian', Georgian],

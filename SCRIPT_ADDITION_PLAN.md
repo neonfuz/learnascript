@@ -114,8 +114,8 @@ See [ADDING_LANGUAGES.md](ADDING_LANGUAGES.md) for comprehensive implementation 
 - **Why moderate:** Complex traditional groupings, many characters
 - **Romanization:** RTGS is mostly typable (avoid tone marks)
 
-#### 6. Arabic Alphabet (Basic) - **MODERATE-HARD** (10-12 hours)
-- [ ] **Implementation steps:**
+#### 6. Arabic Alphabet (Basic) - **MODERATE-HARD** (10-12 hours) ✅ COMPLETED
+- [x] **Implementation steps:**
   - Create `arabic.csv` with 28 basic letters
   - Use standard Arabic romanization (simplified, no diacritics)
   - Schema: `char,roman,ipa`

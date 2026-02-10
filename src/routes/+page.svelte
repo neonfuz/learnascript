@@ -1,8 +1,8 @@
 <script>
  import Quiz from '$lib/Quiz.svelte';
 
-	const languages = [
-		{ name: 'Arabic (Arabic)', id: 'arabic', wip: true },
+ const languages = [
+		{ name: 'Arabic (Arabic)', id: 'arabic' },
 		{ name: 'Armenian (Armenian)', id: 'armenian' },
 		{ name: 'Bopomofo (Chinese)', id: 'bopomofo' },
 		{ name: 'Cyrillic (Russian)', id: 'russian' },
