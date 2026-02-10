@@ -1,15 +1,29 @@
 <script>
  export let chars;
  export let info;
+ let pinned = false;
+ 
  function enter(c) {
      return e => {
-         if (!e.isPrimary) return;
+         if (!e.isPrimary || pinned) return;
          info = c;
      }
  }
  function leave(e) {
-     if (!e.isPrimary) return;
+     if (!e.isPrimary || pinned) return;
      info = undefined;
+ }
+ function click(c) {
+     return e => {
+         if (!e.isPrimary) return;
+         if (pinned && info === c) {
+             pinned = false;
+             info = undefined;
+         } else {
+             pinned = true;
+             info = c;
+         }
+     }
  }
  $: layout = [
      "a",  "i",  "u",  "e",  "o",
@@ -35,7 +49,7 @@
     {#each rows as row}
         <tr>
             {#each row as c}
-                <td on:pointerenter={enter(c)} on:pointerleave={leave}>
+                <td on:pointerenter={enter(c)} on:pointerleave={leave} on:click={click(c)} class:pinned={pinned && info === c}>
                     {c ? c.char : ''}
                 </td>
             {/each}
@@ -51,5 +65,14 @@
  }
  td {
      padding: .2em;
+     cursor: pointer;
+     transition: background-color 0.2s;
+ }
+ td:hover {
+     background-color: rgba(0, 0, 0, 0.05);
+ }
+ td.pinned {
+     background-color: rgba(0, 123, 255, 0.1);
+     outline: 2px solid rgba(0, 123, 255, 0.3);
  }
 </style>

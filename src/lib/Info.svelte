@@ -1,10 +1,12 @@
 <script>
 	import { pronounce, isAvailable } from './pronunciation.js';
+	import { pronunciationRate } from './state.js';
 	/** @type {{char?: string, roman?: string, ipa?: string}|undefined} */
 	export let info;
 	export let language = '';
 	
 	let isPlaying = false;
+	let showSpeedControl = false;
 	
 	async function handlePronounce() {
 		if (!info?.roman || isPlaying) return;
@@ -16,7 +18,7 @@
 		
 		isPlaying = true;
 		try {
-			await pronounce(info.roman, { lang: language });
+			await pronounce(info.roman, { lang: language, rate: $pronunciationRate });
 		} catch (err) {
 			console.warn('Pronunciation failed:', err);
 		} finally {
@@ -42,6 +44,34 @@
 		{#if info?.ipa}
 			<div class="ipa">
 				/{info.ipa}/
+			</div>
+		{/if}
+		{#if isAvailable()}
+			<div class="speed-control">
+				<button 
+					class="speed-toggle"
+					on:click={() => showSpeedControl = !showSpeedControl}
+					title="Adjust pronunciation speed"
+				>
+					⚙️ Speed: {$pronunciationRate.toFixed(1)}x
+				</button>
+				{#if showSpeedControl}
+					<div class="speed-slider">
+						<input
+							type="range"
+							min="0.5"
+							max="2.0"
+							step="0.1"
+							bind:value={$pronunciationRate}
+							on:input={() => localStorage.setItem('pronunciationRate', $pronunciationRate.toString())}
+						/>
+						<div class="speed-labels">
+							<span>0.5x</span>
+							<span>1.0x</span>
+							<span>2.0x</span>
+						</div>
+					</div>
+				{/if}
 			</div>
 		{/if}
 	{/if}
@@ -82,6 +112,37 @@
       font-size: 1em;
       color: #666;
       font-family: 'Times New Roman', Times, serif;
+      margin-top: 0.2em;
+  }
+  .speed-control {
+      margin-top: 0.5em;
+      text-align: center;
+  }
+  .speed-toggle {
+      background: none;
+      border: 1px solid #ccc;
+      border-radius: 0.5rem;
+      padding: 0.3rem 0.6rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      color: var(--text-color, #333);
+  }
+  .speed-toggle:hover {
+      background: rgba(128, 128, 128, 0.1);
+  }
+  .speed-slider {
+      margin-top: 0.3em;
+      padding: 0.3em;
+  }
+  .speed-slider input[type="range"] {
+      width: 100%;
+      cursor: pointer;
+  }
+  .speed-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: #666;
       margin-top: 0.2em;
   }
 </style>

@@ -1,6 +1,7 @@
 <script>
 	import { Textfield } from 'svelte-mui';
 	import { pronounce, isAvailable } from './pronunciation.js';
+	import { pronunciationRate } from './state.js';
 	
 	/** @type {Array<{char: string, char2?: string, roman: string, ipa?: string}>} */
 	export let chars;
@@ -48,7 +49,7 @@
 		
 		isPlaying = true;
 		try {
-			await pronounce(state.zi.roman, { lang: language });
+			await pronounce(state.zi.roman, { lang: language, rate: $pronunciationRate });
 		} catch (err) {
 			console.warn('Pronunciation failed:', err);
 		} finally {
@@ -70,9 +71,6 @@
 			{state.case ? state.zi.char2 : state.zi.char}
 		</div>
 	</div>
-	{#if isAvailable()}
-		<div class="pronounce-hint">Click character to hear pronunciation</div>
-	{/if}
 	{#if state.zi?.ipa}
 		<div class="ipa" class:revealed={state.revealed}>
 			/{state.zi.ipa}/
@@ -85,6 +83,20 @@
 	<div class="count">
 		{state.count - state.countRevealed} / {state.count}
 	</div>
+	{#if isAvailable()}
+		<div class="speed-control">
+			<label class="speed-label">
+				🔊 Speed: <input
+					type="range"
+					min="0.5"
+					max="2.0"
+					step="0.1"
+					bind:value={$pronunciationRate}
+					on:input={() => localStorage.setItem('pronunciationRate', $pronunciationRate.toString())}
+				/> {$pronunciationRate.toFixed(1)}x
+			</label>
+		</div>
+	{/if}
 </div>
 
 <style>
@@ -137,13 +149,22 @@
      margin: 0.3em 0;
      opacity: 0;
  }
- .ipa.revealed {
-     opacity: 100;
- }
- .pronounce-hint {
-     font-size: 0.75em;
-     color: #888;
-     margin-top: 0.3em;
-     font-style: italic;
- }
+  .ipa.revealed {
+      opacity: 100;
+  }
+  .speed-control {
+      margin-top: 0.5em;
+      font-size: 0.9rem;
+  }
+  .speed-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3em;
+      color: var(--text-color, #333);
+  }
+  .speed-label input[type="range"] {
+      width: 100px;
+      cursor: pointer;
+  }
 </style>

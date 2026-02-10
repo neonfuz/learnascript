@@ -1,15 +1,29 @@
 <script>
  export let chars;
  export let info;
+ let pinned = false;
+ 
  function enter(c) {
      return e => {
-         if (!e.isPrimary) return;
+         if (!e.isPrimary || pinned) return;
          info = c;
      }
  }
  function leave(e) {
-     if (!e.isPrimary) return;
+     if (!e.isPrimary || pinned) return;
      info = undefined;
+ }
+ function click(c) {
+     return e => {
+         if (!e.isPrimary) return;
+         if (pinned && info === c) {
+             pinned = false;
+             info = undefined;
+         } else {
+             pinned = true;
+             info = c;
+         }
+     }
  }
  // Bopomofo organized by phonetic categories
  $: consonants = [
@@ -38,7 +52,7 @@
         {#each consonants as row}
             <div class="row">
                 {#each row as c}
-                    <span on:pointerenter={enter(c)} on:pointerleave={leave}>
+                    <span on:pointerenter={enter(c)} on:pointerleave={leave} on:click={click(c)} class:pinned={pinned && info === c}>
                         {c ? c.char : ''}
                     </span>
                 {/each}
@@ -50,7 +64,7 @@
         <h3>Medials (介音)</h3>
         <div class="row">
             {#each medials as c}
-                <span on:pointerenter={enter(c)} on:pointerleave={leave}>
+                <span on:pointerenter={enter(c)} on:pointerleave={leave} on:click={click(c)} class:pinned={pinned && info === c}>
                     {c ? c.char : ''}
                 </span>
             {/each}
@@ -62,7 +76,7 @@
         {#each finals as row}
             <div class="row">
                 {#each row as c}
-                    <span on:pointerenter={enter(c)} on:pointerleave={leave}>
+                    <span on:pointerenter={enter(c)} on:pointerleave={leave} on:click={click(c)} class:pinned={pinned && info === c}>
                         {c ? c.char : ''}
                     </span>
                 {/each}
@@ -92,5 +106,14 @@
  span {
      padding: .2em;
      text-align: center;
+     cursor: pointer;
+     transition: background-color 0.2s;
+ }
+ span:hover {
+     background-color: rgba(0, 0, 0, 0.05);
+ }
+ span.pinned {
+     background-color: rgba(0, 123, 255, 0.1);
+     outline: 2px solid rgba(0, 123, 255, 0.3);
  }
 </style>

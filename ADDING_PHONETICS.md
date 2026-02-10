@@ -273,7 +273,11 @@ The Web Speech API provides text-to-speech capabilities through the browser's na
 
 ### Phase 9: Future Enhancements (Optional)
 
-- [ ] Add pronunciation speed control (SpeechSynthesisUtterance.rate)
+- [x] Add pronunciation speed control (SpeechSynthesisUtterance.rate)
+  - **COMPLETED:** Added adjustable speed slider (0.5x to 2.0x) to both Info.svelte and Quiz.svelte
+  - Speed preference stored in localStorage and persists across sessions
+  - Implemented via `pronunciationRate` store in state.js
+  - Both components pass rate parameter to `pronounce()` function
 - [ ] Add voice selection dropdown for languages with multiple voices
 - [ ] Add option to auto-play pronunciation on quiz question load
 - [ ] Implement pronunciation practice mode (speak & compare)
