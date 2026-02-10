@@ -3,6 +3,7 @@
 This guide provides a comprehensive checklist for implementing IPA (International Phonetic Alphabet) pronunciation support across all languages in LearnAScript, with audio playback using the Web Speech API.
 
 ***CRITICAL*** Read this file, do the first item on the checklist, and then edit ADDING_PHONETICS.md (this file) to check the item off the list. Do not ask if you should do it, just do it.
+***CRITICAL*** After doing an item, write a git commit message to the .git/COMMIT_EDITMSG file about what you did
 
 ## Overview
 
