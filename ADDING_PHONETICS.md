@@ -121,9 +121,8 @@ The Web Speech API provides text-to-speech capabilities through the browser's na
 - [x] Add `ipa` column to `static/langs/hangul.csv`
   - [x] Verified: IPA column already exists and values are accurate per standard Korean phonology
   - [x] All 40 Hangul jamo (14 consonants, 10 basic vowels, 11 compound vowels, 5 tense consonants) have IPA values
-- [ ] Add `ipa` column to `static/langs/thai.csv`
-  - [ ] Research Thai IPA transcriptions
-  - [ ] Populate IPA values for all Thai characters
+- [x] Add `ipa` column to `static/langs/thai.csv`
+  - [x] Standardize Thai IPA format by removing /slashes/ for consistency
 - [ ] Update ADDING_LANGUAGES.md to require `ipa` column for all new languages
 - [ ] Update AGENTS.md CSV schema documentation to include IPA field
 
