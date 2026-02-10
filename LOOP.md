@@ -12,7 +12,7 @@ See [FIX_PRONUNCIATION.md](FIX_PRONUNCIATION.md) for full implementation checkli
 - [x] Created research/arabic_pronunciation.md documenting the Arabic chat alphabet to pronounceable text mapping
 
 ### Next Steps (from FIX_PRONUNCIATION.md)
-- [ ] Test Arabic pronunciation in browser with Arabic speech voice
-- [ ] Verify Bopomofo uses Chinese voice (already mapped in pronunciation.js)
-- [ ] Update documentation (ADDING_LANGUAGES.md, AGENTS.md) with pronunciation field info
+- [ ] Test Arabic pronunciation in browser with Arabic speech voice (manual testing required)
+- [x] Verify Bopomofo uses Chinese voice (already mapped in pronunciation.js) - VERIFIED: Bopomofo is mapped to 'zh' in pronunciation.js line 22
+- [x] Update documentation (ADDING_LANGUAGES.md, AGENTS.md) with pronunciation field info - VERIFIED: Already documented in both files
 
