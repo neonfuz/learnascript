@@ -19,6 +19,7 @@ const langMap = {
     'greek': 'el',
     'armenian': 'hy',
     'georgian': 'ka',
+    'bopomofo': 'zh',
 };
 
 /**
@@ -88,6 +89,7 @@ export function getVoicesForLanguage(langCode) {
  * @param {string} text - Text to speak (romanization or word)
  * @param {Object} options - Options for speech synthesis
  * @param {string} [options.lang] - Language code (e.g., 'russian', 'japanese')
+ * @param {string} [options.pronunciation] - Pronounceable text to speak instead of text (for typing-optimized romanizations)
  * @param {number} [options.rate] - Speech rate (0.1 to 10, default: 1.0)
  * @param {number} [options.pitch] - Speech pitch (0 to 2, default: 1.0)
  * @param {number} [options.volume] - Speech volume (0 to 1, default: 1.0)
@@ -106,7 +108,15 @@ export function pronounce(text, options = {}) {
             return;
         }
 
-        const utterance = new SpeechSynthesisUtterance(text);
+        // Priority: pronunciation > text (roman) > char fallback
+        const textToSpeak = options.pronunciation || text;
+        
+        if (!textToSpeak || typeof textToSpeak !== 'string') {
+            reject(new Error('Invalid pronunciation text provided'));
+            return;
+        }
+
+        const utterance = new SpeechSynthesisUtterance(textToSpeak);
         
         // Set language
         const langId = options.lang || 'en';

@@ -1,7 +1,7 @@
 <script>
 	import { pronounce, isAvailable } from './pronunciation.js';
 	import { pronunciationRate } from './state.js';
-	/** @type {{char?: string, roman?: string, ipa?: string}|undefined} */
+	/** @type {{char?: string, roman?: string, ipa?: string, pronunciation?: string}|undefined} */
 	export let info;
 	export let language = '';
 	
@@ -18,7 +18,11 @@
 		
 		isPlaying = true;
 		try {
-			await pronounce(info.roman, { lang: language, rate: $pronunciationRate });
+			await pronounce(info.roman, { 
+				lang: language, 
+				rate: $pronunciationRate,
+				pronunciation: info?.pronunciation || undefined
+			});
 		} catch (err) {
 			console.warn('Pronunciation failed:', err);
 		} finally {

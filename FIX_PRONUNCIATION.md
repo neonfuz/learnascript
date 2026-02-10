@@ -70,10 +70,10 @@ Replace Arabic `roman` field with pronounceable romanizations, keep numeric vers
 
 ### Phase 1: Architecture Changes
 
-- [ ] Update CSV schema to support optional `pronunciation` field
-  - [ ] Add to ADDING_LANGUAGES.md documentation
-  - [ ] Add to AGENTS.md CSV schema reference
-  - [ ] Specify field should contain pronounceable text in target language script or phonetic romanization
+- [x] Update CSV schema documentation to support optional `pronunciation` field
+  - [x] Add to ADDING_LANGUAGES.md documentation
+  - [x] Add to AGENTS.md CSV schema reference
+  - [x] Specify field should contain pronounceable text in target language script or phonetic romanization
   
 - [ ] Update `src/lib/util.js` CSV parsing to handle `pronunciation` field
   - [ ] Ensure field is optional (backwards compatible)

@@ -49,7 +49,11 @@
 		
 		isPlaying = true;
 		try {
-			await pronounce(state.zi.roman, { lang: language, rate: $pronunciationRate });
+			await pronounce(state.zi.roman, { 
+				lang: language, 
+				rate: $pronunciationRate,
+				pronunciation: state.zi?.pronunciation || undefined
+			});
 		} catch (err) {
 			console.warn('Pronunciation failed:', err);
 		} finally {
