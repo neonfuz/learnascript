@@ -15,4 +15,5 @@ See [FIX_PRONUNCIATION.md](FIX_PRONUNCIATION.md) for full implementation checkli
 - [ ] Test Arabic pronunciation in browser with Arabic speech voice (manual testing required)
 - [x] Verify Bopomofo uses Chinese voice (already mapped in pronunciation.js) - VERIFIED: Bopomofo is mapped to 'zh' in pronunciation.js line 22
 - [x] Update documentation (ADDING_LANGUAGES.md, AGENTS.md) with pronunciation field info - VERIFIED: Already documented in both files
+- [x] Update Arabic IPA to use standard notation - Changed ṣ→sˤ, ḍ→dˤ, ṭ→tˤ, ẓ→ðˤ in arabic.csv
 
