@@ -59,8 +59,8 @@
 
 <div class="Quiz">
 	<div class="question-row">
-		<div 
-			class="question" 
+		<div
+			class="question"
 			class:clickable={isAvailable()}
 			class:playing={isPlaying}
 			on:click={handlePronounce}
@@ -70,6 +70,9 @@
 			{state.case ? state.zi.char2 : state.zi.char}
 		</div>
 	</div>
+	{#if isAvailable()}
+		<div class="pronounce-hint">Click character to hear pronunciation</div>
+	{/if}
 	{#if state.zi?.ipa}
 		<div class="ipa" class:revealed={state.revealed}>
 			/{state.zi.ipa}/
@@ -136,5 +139,11 @@
  }
  .ipa.revealed {
      opacity: 100;
+ }
+ .pronounce-hint {
+     font-size: 0.75em;
+     color: #888;
+     margin-top: 0.3em;
+     font-style: italic;
  }
 </style>

@@ -255,7 +255,10 @@ The Web Speech API provides text-to-speech capabilities through the browser's na
 - [x] Document IPA sources used in this file (add appendix)
   - **COMPLETED:** Added comprehensive Appendix section with IPA sources for all 9 languages
   - Each language includes primary source Wikipedia URL, vowel/consonant systems, and special notes
-- [ ] Add pronunciation usage instructions to UI (tooltip or help text)
+- [x] Add pronunciation usage instructions to UI (tooltip or help text)
+  - **COMPLETED:** Added visible help text in Info.svelte ("Click 🔊 to hear pronunciation")
+  - Added hint text in Quiz.svelte ("Click character to hear pronunciation")
+  - Both components retain title attributes for accessibility
 - [x] Remove any debug logging from pronunciation service
   - **COMPLETED:** No debug logging in pronunciation.js - only error logging for actual failures
 - [x] Ensure code follows existing style conventions
