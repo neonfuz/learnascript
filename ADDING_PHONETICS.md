@@ -252,7 +252,9 @@ The Web Speech API provides text-to-speech capabilities through the browser's na
 ### Phase 8: Documentation & Cleanup
 
 - [x] Update README.md with pronunciation feature description
-- [ ] Document IPA sources used in this file (add appendix)
+- [x] Document IPA sources used in this file (add appendix)
+  - **COMPLETED:** Added comprehensive Appendix section with IPA sources for all 9 languages
+  - Each language includes primary source Wikipedia URL, vowel/consonant systems, and special notes
 - [ ] Add pronunciation usage instructions to UI (tooltip or help text)
 - [x] Remove any debug logging from pronunciation service
   - **COMPLETED:** No debug logging in pronunciation.js - only error logging for actual failures
@@ -446,6 +448,64 @@ done
 - The `ipa` field is optional in the CSV but recommended for all characters
 - Primary pronunciation uses the `roman` field with appropriate language voice
 - IPA display serves as a reference for phonetic representation
+
+## Appendix: IPA Sources by Language
+
+This section documents the authoritative sources used for IPA transcriptions in each language CSV file.
+
+### Russian (russian.csv)
+- **Primary Source:** Wikipedia - Russian Phonology (https://en.wikipedia.org/wiki/Russian_phonology)
+- **Vowels:** /a, e, i, o, u, ɨ/ with stress distinctions
+- **Consonants:** Standard IPA with hard/soft (palatalized) pairs using ʲ notation
+- **Special Cases:** Hard sign (Ъ/ъ) intentionally has no IPA value (non-phonetic character)
+
+### Greek (greek.csv)
+- **Primary Source:** Wikipedia - Modern Greek Phonology (https://en.wikipedia.org/wiki/Modern_Greek_phonology)
+- **Vowels:** /a, e, i, o, u/ (5 vowel system)
+- **Consonants:** β→/v/, γ→/ɣ/ or /ʝ/ depending on context, δ→/ð/, θ→/θ/, χ→/x/, etc.
+
+### Armenian (armenian.csv)
+- **Primary Source:** Wikipedia - Armenian Phonology (https://en.wikipedia.org/wiki/Armenian_language#Phonology)
+- **Vowels:** /ɑ, ɛ, ə, i, ɔ, u/
+- **Consonants:** 39 consonant phonemes in Eastern Armenian, standard IPA notation
+
+### Georgian (georgian.csv)
+- **Primary Source:** Wikipedia - Georgian Phonology (https://en.wikipedia.org/wiki/Georgian_language#Phonology)
+- **Notes:** Existing CSV IPA values verified accurate per Wikipedia
+
+### Korean Hangul (hangul.csv)
+- **Primary Source:** Wikipedia - Korean Phonology (https://en.wikipedia.org/wiki/Korean_phonology)
+- **Tense Consonants:** Marked with tense diacritic (͈) per standard Korean phonology
+- **Notes:** All 40 jamo (14 consonants, 10 basic vowels, 11 compound vowels, 5 tense consonants) have IPA values
+
+### Thai (thai.csv)
+- **Primary Source:** Wikipedia - Thai Phonology (https://en.wikipedia.org/wiki/Thai_language#Phonology)
+- **Notes:** IPA values standardized by removing /slash/ delimiters for consistency with other CSV files
+
+### Japanese Hiragana & Katakana (hiragana.csv, katakana.csv)
+- **Primary Source:** Wikipedia - Japanese Phonology (https://en.wikipedia.org/wiki/Japanese_phonology)
+- **Vowels:** /a, i, ɯ, e, o/
+- **Special:** /ɴ/ for moraic nasal (ん), /tɕ/ for chi (ち), /dʑ/ for ji (じ)
+- **Long vowels:** Marked with ː diacritic
+- **Notes:** Verified accurate per standard Japanese phonology
+
+### Bopomofo (bopomofo.csv)
+- **Primary Source:** Standard Mandarin Chinese phonology
+- **Retroflex:** /ʂ, ʐ, tʂ, tʂʰ/
+- **Palatals:** /tɕ, tɕʰ, ɕ/
+- **High vowels:** /i, u, y/
+- **Notes:** Verified accurate per standard Mandarin phonology
+
+### Arabic (arabic.csv)
+- **Primary Source:** Wikipedia - Arabic Phonology (https://en.wikipedia.org/wiki/Arabic_phonology)
+- **Emphatic consonants:** /sˤ, dˤ, tˤ/ using combining diacritic
+- **Pharyngeal:** /ħ, ʕ/
+- **Glottal:** /ʔ/
+- **Notes:** Converted from non-standard notation (9, 9', 6, 3, 7) to standard IPA symbols
+
+---
+
+*Note: All sources accessed during Phase 1 research. Wikipedia phonology pages cite primary linguistic literature and native speaker resources.*
 
 ## Success Criteria
 

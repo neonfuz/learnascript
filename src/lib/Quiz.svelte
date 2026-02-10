@@ -59,20 +59,16 @@
 
 <div class="Quiz">
 	<div class="question-row">
-		<div class="question" on:click={reveal}>
+		<div 
+			class="question" 
+			class:clickable={isAvailable()}
+			class:playing={isPlaying}
+			on:click={handlePronounce}
+			on:dblclick={reveal}
+			title={isAvailable() ? "Click to hear pronunciation, double-click to reveal answer" : "Double-click to reveal answer"}
+		>
 			{state.case ? state.zi.char2 : state.zi.char}
 		</div>
-		{#if state.zi?.roman && isAvailable()}
-			<button 
-				class="pronounce-btn" 
-				on:click={handlePronounce}
-				disabled={isPlaying}
-				title="Listen to pronunciation"
-				type="button"
-			>
-				<span class:playing={isPlaying}>🔊</span>
-			</button>
-		{/if}
 	</div>
 	{#if state.zi?.ipa}
 		<div class="ipa" class:revealed={state.revealed}>
@@ -108,39 +104,29 @@
  .answer.revealed {
      opacity: 100;
  }
- .question-row {
-     display: flex;
-     align-items: center;
-     justify-content: center;
-     gap: 0.5em;
- }
- .pronounce-btn {
-     background: none;
-     border: none;
-     cursor: pointer;
-     font-size: 1.2em;
-     padding: 0.2em;
-     opacity: 0.7;
-     transition: opacity 0.2s;
- }
- .pronounce-btn:hover:not(:disabled) {
-     opacity: 1;
- }
- .pronounce-btn:disabled {
-     cursor: not-allowed;
-     opacity: 0.4;
- }
- .pronounce-btn span {
-     display: inline-block;
-     transition: transform 0.2s;
- }
- .pronounce-btn span.playing {
-     animation: pulse 0.5s ease-in-out infinite;
- }
- @keyframes pulse {
-     0%, 100% { transform: scale(1); }
-     50% { transform: scale(1.1); }
- }
+  .question-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5em;
+  }
+  .question.clickable {
+      cursor: pointer;
+      transition: transform 0.1s;
+  }
+  .question.clickable:hover {
+      transform: scale(1.05);
+  }
+  .question.clickable:active {
+      transform: scale(0.98);
+  }
+  .question.playing {
+      animation: pulse 0.5s ease-in-out infinite;
+  }
+  @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+  }
  .ipa {
      font-size: 1rem;
      color: #666;
