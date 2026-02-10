@@ -118,9 +118,9 @@ The Web Speech API provides text-to-speech capabilities through the browser's na
   - [x] Research Georgian IPA transcriptions
   - [x] Populate IPA values for all Georgian characters
   - [x] Verified: IPA column already exists and values are accurate per Wikipedia Georgian phonology
-- [ ] Add `ipa` column to `static/langs/hangul.csv`
-  - [ ] Research Korean Hangul IPA transcriptions
-  - [ ] Populate IPA values for all Hangul jamo (consonants/vowels)
+- [x] Add `ipa` column to `static/langs/hangul.csv`
+  - [x] Verified: IPA column already exists and values are accurate per standard Korean phonology
+  - [x] All 40 Hangul jamo (14 consonants, 10 basic vowels, 11 compound vowels, 5 tense consonants) have IPA values
 - [ ] Add `ipa` column to `static/langs/thai.csv`
   - [ ] Research Thai IPA transcriptions
   - [ ] Populate IPA values for all Thai characters
