@@ -123,8 +123,8 @@ The Web Speech API provides text-to-speech capabilities through the browser's na
   - [x] All 40 Hangul jamo (14 consonants, 10 basic vowels, 11 compound vowels, 5 tense consonants) have IPA values
 - [x] Add `ipa` column to `static/langs/thai.csv`
   - [x] Standardize Thai IPA format by removing /slashes/ for consistency
-- [ ] Update ADDING_LANGUAGES.md to require `ipa` column for all new languages
-- [ ] Update AGENTS.md CSV schema documentation to include IPA field
+- [x] Update ADDING_LANGUAGES.md to require `ipa` column for all new languages
+- [x] Update AGENTS.md CSV schema documentation to include IPA field
 
 ### Phase 3: Web Speech API Setup
 
@@ -136,35 +136,35 @@ The Web Speech API provides text-to-speech capabilities through the browser's na
 
 ### Phase 4: Pronunciation Service Module
 
-- [ ] Create `src/lib/pronunciation.js` utility module
-- [ ] Implement `initializeSpeechSynthesis()` function to set up Web Speech API
-- [ ] Implement `pronounce(text, language)` function with error handling
-- [ ] Add graceful fallback when Web Speech API is unavailable
-- [ ] Add language detection based on current study language
-- [ ] Add error logging for debugging pronunciation issues
+- [x] Create `src/lib/pronunciation.js` utility module
+- [x] Implement `initializeSpeechSynthesis()` function to set up Web Speech API
+- [x] Implement `pronounce(text, language)` function with error handling
+- [x] Add graceful fallback when Web Speech API is unavailable
+- [x] Add language detection based on current study language
+- [x] Add error logging for debugging pronunciation issues
 - [ ] Test pronunciation service with various languages
 - [ ] Add TypeScript type definitions if needed (create `.d.ts` file)
 
 ### Phase 5: UI Component Updates - Info Panel
 
-- [ ] Update `src/lib/Info.svelte` to display IPA value
-- [ ] Add speaker icon/button to Info panel for pronunciation
-- [ ] Import pronunciation service in Info.svelte
-- [ ] Implement click handler for pronunciation button
-- [ ] Add visual feedback when pronunciation is playing (e.g., icon animation)
-- [ ] Add graceful fallback UI when IPA is missing
-- [ ] Style pronunciation button to match existing design
+- [x] Update `src/lib/Info.svelte` to display IPA value
+- [x] Add speaker icon/button to Info panel for pronunciation
+- [x] Import pronunciation service in Info.svelte
+- [x] Implement click handler for pronunciation button
+- [x] Add visual feedback when pronunciation is playing (e.g., icon animation)
+- [x] Add graceful fallback UI when IPA is missing
+- [x] Style pronunciation button to match existing design
 - [ ] Test pronunciation on hover interaction across all languages
 
 ### Phase 6: UI Component Updates - Quiz
 
-- [ ] Update `src/lib/Quiz.svelte` to show IPA value
-- [ ] Add speaker icon/button next to quiz question character
-- [ ] Import pronunciation service in Quiz.svelte
-- [ ] Implement click handler for pronunciation in quiz
-- [ ] Add visual feedback when pronunciation is playing
-- [ ] Add graceful fallback when IPA is missing
-- [ ] Style pronunciation button to match quiz design
+- [x] Update `src/lib/Quiz.svelte` to show IPA value
+- [x] Add speaker icon/button next to quiz question character
+- [x] Import pronunciation service in Quiz.svelte
+- [x] Implement click handler for pronunciation in quiz
+- [x] Add visual feedback when pronunciation is playing
+- [x] Add graceful fallback when IPA is missing
+- [x] Style pronunciation button to match quiz design
 - [ ] Test pronunciation doesn't interfere with quiz input flow
 
 ### Phase 7: Testing & Validation

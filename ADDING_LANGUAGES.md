@@ -25,9 +25,9 @@ char,roman,ipa
 
 **For scripts WITH uppercase/lowercase (Russian, Greek, etc.):**
 ```csv
-char,char2,Scholarly,roman
-А,а,a,a
-Б,б,b,b
+char,char2,Scholarly,roman,ipa
+А,а,a,a,a
+Б,б,b,b,b
 ```
 
 **Field definitions:**
@@ -35,6 +35,7 @@ char,char2,Scholarly,roman
 - `char2`: Lowercase character (displayed in second row)
 - `Scholarly`: Academic romanization (optional, for display only)
 - `roman`: Transliteration used for answer checking (must be typable!)
+- `ipa`: IPA (International Phonetic Alphabet) transcription for pronunciation display (required)
 
 #### CRITICAL Romanization Requirements
 
@@ -62,25 +63,22 @@ char,char2,Scholarly,roman
 - Arabic ص (sad): Use `9` not `s` (to avoid conflict with س)
 - Test every romanization by typing it yourself!
 
-#### Handling Romanization Conflicts
+#### IPA Field Requirements
 
-When multiple characters share the same standard romanization, use these strategies to disambiguate:
+The `ipa` column is **required** for all new languages and provides phonetic pronunciation data:
 
-**1. Use digraphs for related sounds:**
-- Similar sounds: `th`, `dh`, `kh`, `gh`, `sh` for fricatives
-- Emphatic variants: `dth` for emphatic dh (ظ)
+- Use standard IPA symbols from the International Phonetic Alphabet
+- For diacritics, use combining characters (e.g., `aː` for long a, `pʰ` for aspirated p)
+- When a character represents multiple sounds, use the most common/default pronunciation
+- Uppercase and lowercase variants typically share the same IPA value
+- Consult authoritative sources (Wikipedia phonology pages, linguistic texts)
+- IPA is displayed in the Info panel and Quiz for pronunciation reference
 
-**2. Use numeric substitutes (Arabic chat alphabet convention):**
-- Numbers that visually resemble the character: `7` for ح, `9` for ص, `6` for ط, `3` for ع
-- Add prime/apostrophe for variants: `9'` for ض (emphatic D, variant of ص)
-
-**3. Choose the most standard romanization for common letters, modify rare ones:**
-- Common letter gets simple form: `s` for س (seen)
-- Emphatic/rare variant gets modified form: `9` for ص (sad)
-
-**4. Research the most widely-used system for that script:**
-- For Arabic: Consult ALA-LC, DIN 31635, or Arabic chat alphabet conventions
-- For other scripts: Check Wikipedia's romanization page for that language/script
+**Common IPA symbols by script:**
+- **Cyrillic**: `ʲ` for palatalization (e.g., `nʲ`), vowels: a, e, i, o, u, ɨ
+- **Greek**: `θ` (theta), `ð` (delta), `x` (chi), `ɣ` (gamma)
+- **Japanese**: `ɯ` (u), `ɴ` (nn), `tɕ` (chi), `dʑ` (ji), `ː` for long vowels
+- **Arabic**: `ˤ` for emphatic consonants, `ħ`, `ʕ` for pharyngeals
 
 ### 3. Choose or Create Layout Component
 

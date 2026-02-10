@@ -9,7 +9,8 @@
      cases: 1 // TODO auto detect & make this configurable
  };
  function study() { inStudy = true; }
- let info;
+	/** @type {{char?: string, roman?: string, ipa?: string}|undefined} */
+	let info;
 </script>
 
 {#await getlang($page.params.lang)}
@@ -18,12 +19,12 @@
     </section>
 {:then chars}
     {#if inStudy}
-        <section><Quiz {chars} {options} /></section>
+        <section><Quiz {chars} {options} language={$page.params.lang} /></section>
     {:else}
         <section>
             <h2>{$page.params.lang}</h2>
             <div class="container">
-                <Info {info} />
+                <Info {info} language={$page.params.lang} />
                 <Chart lang={$page.params.lang} {chars} bind:info />
             </div>
             <button on:click={study}>Study</button>
