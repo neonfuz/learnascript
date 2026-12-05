@@ -1,11 +1,44 @@
 import { describe, expect, it, vi } from 'vitest';
-import { load } from '../../routes/study/hiragana/practice/+page.server.js';
+import { getStudyData } from '#lib/server/scripts.js';
+import { readyScripts } from '#lib/scripts/registry.js';
+import { batchQuery, readBatch } from './batch.js';
+import { ChartSelection } from '#lib/chart/selection.svelte.js';
 import { buildQuestions, currentQuestion, reveal, startPractice, submit } from './quiz.js';
 
-const { characters } = load();
-const vowels = buildQuestions(characters, false, 'both');
+const { characters } = getStudyData('hiragana');
+const vowels = readBatch(
+	new URLSearchParams(batchQuery(['あ', 'い', 'う', 'え', 'お'])),
+	characters
+);
 
-describe('Hiragana vowel practice', () => {
+describe('chart batches', () => {
+	it('toggles individual glyphs and keeps the others selected', () => {
+		const selection = new ChartSelection();
+		for (const glyph of ['Α', 'α', 'Β', 'α']) selection.toggle(glyph);
+		expect(selection.selected).toEqual(['Α', 'Β']);
+	});
+
+	it.each(readyScripts)('can study every chart form in $id', ({ id, cased }) => {
+		const { characters } = getStudyData(id);
+		const all = buildQuestions(characters, cased, 'both');
+		const params = new URLSearchParams(batchQuery(all.map(({ glyph }) => glyph)));
+		expect(readBatch(params, characters)).toEqual(all);
+	});
+
+	it('keeps exact case, skips foreign glyphs, and ignores duplicates', () => {
+		const { characters } = getStudyData('greek');
+		const params = new URLSearchParams(batchQuery(['α', 'Β', 'α', 'あ']));
+		expect(readBatch(params, characters)).toEqual([
+			{ glyph: 'α', roman: 'a' },
+			{ glyph: 'Β', roman: 'v' }
+		]);
+		expect(batchQuery([])).toBe('');
+	});
+
+	it('finishes a one-character batch after one correct answer', () => {
+		const state = startPractice(vowels.slice(0, 1), Math.random);
+		expect(currentQuestion(submit(state, 'a', Math.random))).toBeUndefined();
+	});
 	it('loads the five chart vowels with their quiz answers', () => {
 		expect(vowels.map(({ glyph, roman }) => [glyph, roman])).toEqual([
 			['あ', 'a'],

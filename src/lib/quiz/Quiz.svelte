@@ -25,10 +25,12 @@
 	interface Props {
 		script: Script;
 		characters: readonly Character[];
-		practice?: boolean;
+		batch: readonly Question[];
 	}
 
-	let { script, characters, practice = false }: Props = $props();
+	let { script, characters, batch }: Props = $props();
+
+	const practice = $derived(batch.length > 0);
 
 	const caseOptions: { mode: CaseMode; label: string }[] = [
 		{ mode: 'upper', label: 'Uppercase' },
@@ -52,7 +54,9 @@
 	const question = $derived(quiz && currentQuestion(quiz));
 
 	function newRound(
-		questions: readonly Question[] = buildQuestions(characters, script.cased, caseMode)
+		questions: readonly Question[] = practice
+			? batch
+			: buildQuestions(characters, script.cased, caseMode)
 	) {
 		quiz = practice ? startPractice(questions, Math.random) : startRound(questions, Math.random);
 		if (input) input.value = '';
@@ -65,7 +69,7 @@
 	}
 
 	onMount(() => {
-		if (script.cased) caseMode = loadCaseMode(script.id);
+		if (script.cased && !practice) caseMode = loadCaseMode(script.id);
 		beginRound();
 	});
 
@@ -106,7 +110,7 @@
 </script>
 
 <div class="quiz">
-	{#if script.cased}
+	{#if script.cased && !practice}
 		<fieldset class="case">
 			<legend>Letters</legend>
 			<div class="case-options">
@@ -139,7 +143,7 @@
 				Retry revealed characters
 			</button>
 		{/if}
-		<button type="button" onclick={() => beginRound()}>Practice all five again</button>
+		<button type="button" onclick={() => beginRound()}>Practice selection again</button>
 	{:else if quiz && !question}
 		<p class="empty">There are no characters to quiz yet.</p>
 	{:else}

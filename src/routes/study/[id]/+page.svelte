@@ -1,4 +1,8 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+	import { snapshot } from '$app/navigation';
+	import { page } from '$app/state';
+	import { batchQuery, readBatch } from '#lib/quiz/batch.js';
 	import { resolve } from '$app/paths';
 	import Chart from '#lib/chart/Chart.svelte';
 	import InfoPanel from '#lib/chart/InfoPanel.svelte';
@@ -7,14 +11,25 @@
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+	let mounted = $state(false);
+	onMount(() => {
+		mounted = true;
+	});
 
-	const selection = new ChartSelection();
+	const selection = $derived(
+		new ChartSelection(
+			mounted ? readBatch(page.url.searchParams, data.characters).map(({ glyph }) => glyph) : []
+		)
+	);
 	const glyphs = $derived(glyphMap(data.characters));
+	const count = $derived(selection.selected.length);
+	const query = $derived(batchQuery(selection.selected));
 
-	// A different script (client-side navigation reuses this page): start with nothing selected.
-	$effect.pre(() => {
-		void data.script.id;
-		selection.clear();
+	snapshot({
+		capture: () => [...selection.selected],
+		restore: (glyphs: string[]) => {
+			selection.selected = glyphs;
+		}
 	});
 </script>
 
@@ -31,9 +46,18 @@
 			<bdi lang="ar" dir="rtl">ض</bdi>.
 		</p>
 	{/if}
-	<a class="button primary study-link" href={resolve('/study/[id]/quiz', { id: data.script.id })}>
-		Study
-	</a>
+	<p class="batch-hint">Select characters for a practice round, or study the whole script.</p>
+	<div class="batch-controls">
+		<a
+			class="button primary study-link"
+			href={resolve(`/study/[id]/quiz${query}`, { id: data.script.id })}
+		>
+			{count ? `Study selected (${count})` : 'Study full script'}
+		</a>
+		{#if count}
+			<button type="button" onclick={() => (selection.selected = [])}>Clear selection</button>
+		{/if}
+	</div>
 
 	<div class="explorer">
 		<div class="panel">
@@ -70,8 +94,20 @@
 			monospace;
 	}
 
-	.study-link {
+	.batch-hint {
+		max-width: none;
+		text-align: center;
+	}
+
+	.batch-controls {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		justify-content: center;
 		margin-bottom: 1.25rem;
+	}
+
+	.study-link {
 		padding: 0.5em 2em;
 	}
 

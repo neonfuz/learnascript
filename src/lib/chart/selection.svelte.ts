@@ -1,33 +1,25 @@
-/**
- * Which chart cell the info panel shows. Hovering (primary mouse pointer) or keyboard-focusing
- * a cell previews it, whichever happened last; clicking pins it until it's clicked again or
- * Escape is pressed. While a cell is pinned, previews don't change what's shown.
- */
 export class ChartSelection {
-	/** Glyph last hovered or focused, until the pointer leaves it or it loses focus. */
+	selected = $state.raw<readonly string[]>([]);
 	previewed = $state<string | null>(null);
-	/** Glyph pinned by a click or tap. */
-	pinned = $state<string | null>(null);
 
-	/** The glyph to show: the pinned one, otherwise the previewed one. */
-	readonly shown = $derived(this.pinned ?? this.previewed);
+	/** On touch screens the last selected character stays visible between taps. */
+	readonly shown = $derived(this.previewed ?? this.selected.at(-1) ?? null);
+
+	constructor(selected: readonly string[] = []) {
+		this.selected = selected;
+	}
 
 	preview(glyph: string): void {
 		this.previewed = glyph;
 	}
 
-	/** Ends the preview of `glyph`, unless another glyph has been previewed since. */
 	endPreview(glyph: string): void {
 		if (this.previewed === glyph) this.previewed = null;
 	}
 
-	/** Pins `glyph`, or unpins it if it's already pinned. */
-	togglePin(glyph: string): void {
-		this.pinned = this.pinned === glyph ? null : glyph;
-	}
-
-	clear(): void {
-		this.previewed = null;
-		this.pinned = null;
+	toggle(glyph: string): void {
+		this.selected = this.selected.includes(glyph)
+			? this.selected.filter((selected) => selected !== glyph)
+			: [...this.selected, glyph];
 	}
 }

@@ -38,14 +38,14 @@ pnpm 11 refuses to run dependencies' build scripts unless `pnpm-workspace.yaml` 
 - **Loading:** `src/lib/server/scripts.ts` bundles the CSVs with `import.meta.glob(..., { query: '?raw' })`, parses them with PapaParse, validates them with `validate.ts`, and returns `{ script, characters, layout }`. `src/routes/study/[id]/+layout.server.ts` passes that to both study pages, and the `+page.server.ts` files export `entries` so every ready script is prerendered. None of this reaches the browser.
 - **Chart page** (`/study/[id]`):
   - `Chart.svelte` draws any layout as buttons.
-  - `selection.svelte.ts` tracks the previewed cell (mouse hover or keyboard focus) separately from the pinned one (click or tap; Escape unpins).
+  - `selection.svelte.ts` tracks the previewed cell and the batch selected by clicking or tapping chart cells. The Study link carries the selected glyphs to the quiz.
   - `InfoPanel.svelte` shows the selected glyph, quiz spelling and optional IPA pronunciation.
   - On narrow screens a container query transposes grid sections. Their cells go into the page column by column, so focus order stays in gojūon order either way.
 - **Quiz** (`/study/[id]/quiz`):
   - The logic is plain TypeScript in `quiz/quiz.ts`:
     - answer normalization: NFKC, curly quotes to ASCII, trim, lowercase;
     - questions for each case mode;
-    - never the same character twice in a row;
+    - full quizzes avoid immediate repeats when possible; selected batches shuffle once and can retry revealed cards;
     - score = answers given without revealing / all answers.
   - `Quiz.svelte` accepts an answer as soon as it matches. Enter or the Reveal button shows the answer.
   - For cased scripts, the learner picks Uppercase, Lowercase or Both, saved per script in localStorage by `storage.ts`.
