@@ -1,60 +1,134 @@
-/* Ported from the old app's style.css; the UI work refines it. */
-@import url('https://fonts.googleapis.com/css2?family=Inter&display=swap');
+/*
+ * Global styles. The theme is the `dark` class on <html>, set before first paint by the inline
+ * script in app.html and toggled by src/lib/theme/theme.svelte.ts. Use the variables below for
+ * colors so both themes work.
+ */
 
 :root {
+	/* Behind the tiled background image, shown until it loads. */
+	--page-color: #c1dee8;
+	/* Cards and the footer bar. */
 	--box-color: #eff5f9;
 	--box-shadow: 3px 3px 10px #0001, -3px -3px 10px #0001;
-	--font-color: black;
-	--link-color: blue;
+	--font-color: #111;
+	/* Secondary text: hints, captions. */
+	--muted-color: #4d5a66;
+	--link-color: #1747c7;
+	/* Borders of buttons, inputs and chart cells (3:1 against --box-color). */
+	--border-color: #7a8b99;
+	--button-color: #fff;
+	--button-hover-color: #e2ecf4;
+	--input-color: #fff;
+	/* Primary actions (the Study button) and the pinned chart cell. */
+	--accent-color: #1747c7;
+	--accent-text-color: #fff;
+	--highlight-color: #d6e4ff;
+	--focus-color: #1747c7;
+	--success-color: #17703a;
+	--error-color: #b3261e;
 
+	color-scheme: light;
+	background-color: var(--page-color);
 	color: var(--font-color);
-	font-family: Inter, sans-serif;
+	font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+	line-height: 1.4;
 }
 
 :root.dark {
+	--page-color: #2f3d5d;
 	--box-color: #333;
+	--box-shadow: 3px 3px 10px #0004, -3px -3px 10px #0002;
 	--font-color: #ddd;
-	--link-color: #28d;
+	--muted-color: #aaa;
+	--link-color: #7ab8ff;
+	--border-color: #8a8a8a;
+	--button-color: #444;
+	--button-hover-color: #505050;
+	--input-color: #262626;
+	--accent-color: #7ab8ff;
+	--accent-text-color: #111;
+	--highlight-color: #24456b;
+	--focus-color: #7ab8ff;
+	--success-color: #6fd08f;
+	--error-color: #ff8a80;
+
+	color-scheme: dark;
+}
+
+*,
+::before,
+::after {
+	box-sizing: border-box;
 }
 
 body {
 	margin: 0;
 }
 
+/* Layout shell (src/routes/+layout.svelte). */
+
 .app {
-	position: relative;
 	display: flex;
 	flex-direction: column;
-	align-items: center;
 	min-height: 100vh;
+	min-height: 100dvh;
 	text-align: center;
-	transition: color 0.2s linear;
 }
 
 .background {
-	position: absolute;
+	position: fixed;
 	inset: 0;
 	z-index: -1;
-	background: url('/background.png') top / 36rem repeat fixed;
+	background: url('/background.png') top / 36rem repeat;
 }
 
 .background::before {
 	content: '';
 	position: absolute;
 	inset: 0;
-	background: url('/background-dark.png') top / 36rem repeat fixed;
+	background: url('/background-dark.png') top / 36rem repeat;
 	opacity: 0;
-	transition: opacity 0.2s linear;
 }
 
 :root.dark .background::before {
 	opacity: 1;
 }
 
+main {
+	flex: 1 0 auto;
+}
+
+/* Any section directly in the header, main or footer is a card. */
+:is(header, main, footer) > section {
+	width: fit-content;
+	max-width: calc(100% - 2rem);
+	margin: 1rem auto;
+	padding: 1rem;
+	border-radius: 0.5em;
+	background: var(--box-color);
+	box-shadow: var(--box-shadow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.app {
+		transition: color 0.2s linear;
+	}
+
+	.background::before {
+		transition: opacity 0.2s linear;
+	}
+
+	:is(header, main, footer) > section,
+	footer {
+		transition: background-color 0.2s linear;
+	}
+}
+
+/* Text */
+
 p {
-	margin: 0 0 1em;
 	max-width: 40ch;
-	line-height: 1.2em;
+	margin: 0 0 1em;
 	text-align: left;
 }
 
@@ -66,6 +140,7 @@ h5,
 h6 {
 	margin: 0 0 0.5em;
 	font-weight: bold;
+	line-height: 1.2;
 }
 
 h1 {
@@ -86,27 +161,80 @@ a:visited {
 	color: var(--link-color);
 }
 
-button {
-	padding: 0.4em 0.6em;
-	border: none;
-	outline: solid #ddd 2px;
-	background: white;
-	box-shadow: var(--box-shadow);
-	font-size: 1.2em;
-	font-weight: bold;
+:focus-visible {
+	outline: 3px solid var(--focus-color);
+	outline-offset: 2px;
 }
 
-button:hover {
+/* Buttons. `.button` makes a link look like a button; add `.primary` for the main action. */
+
+button,
+.button {
+	display: inline-block;
+	padding: 0.4em 0.8em;
+	border: 2px solid var(--border-color);
+	border-radius: 0.4em;
+	background: var(--button-color);
+	box-shadow: var(--box-shadow);
+	color: var(--font-color);
+	font: inherit;
+	font-size: 1.2em;
+	font-weight: bold;
+	line-height: 1.2;
+	text-decoration: none;
 	cursor: pointer;
+}
+
+a.button:visited {
+	color: var(--font-color);
+}
+
+:is(button, .button):hover {
+	background: var(--button-hover-color);
 	text-decoration: underline;
 }
 
-:is(header, main, footer) > section {
-	max-width: calc(100vw - 4em);
-	margin: 1em;
-	padding: 1rem;
-	border-radius: 0.5em;
-	background: var(--box-color);
-	box-shadow: var(--box-shadow);
-	transition: background 0.2s linear;
+:is(button, .button).primary,
+a.button.primary:visited {
+	border-color: var(--accent-color);
+	background: var(--accent-color);
+	color: var(--accent-text-color);
+}
+
+:is(button, .button).primary:hover {
+	background: color-mix(in srgb, var(--accent-color) 85%, var(--font-color));
+}
+
+button:disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
+	text-decoration: none;
+}
+
+/* Text inputs */
+
+input:is(:not([type]), [type='text'], [type='search'], [type='email'], [type='url']),
+textarea {
+	padding: 0.4em 0.6em;
+	border: 2px solid var(--border-color);
+	border-radius: 0.4em;
+	background: var(--input-color);
+	color: var(--font-color);
+	font: inherit;
+	font-size: 1.2em;
+}
+
+::placeholder {
+	color: var(--muted-color);
+	opacity: 1;
+}
+
+/* Hidden visually but read by screen readers. */
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
