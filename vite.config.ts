@@ -10,7 +10,9 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter()
+			// Every page is prerendered. 404.html is served for unknown URLs (Netlify does this
+			// automatically) and shows the app's error page.
+			adapter: adapter({ fallback: '404.html' })
 		})
 	],
 	test: {
