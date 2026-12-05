@@ -3,7 +3,7 @@
 	import Quiz from '#lib/quiz/Quiz.svelte';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import { batchQuery, readBatch } from '#lib/quiz/batch.js';
+	import { batchQuery, readBatch, readRounds } from '#lib/quiz/batch.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -12,7 +12,15 @@
 		mounted = true;
 	});
 	const batch = $derived(mounted ? readBatch(page.url.searchParams, data.characters) : []);
-	const query = $derived(batchQuery(batch.map(({ glyph }) => glyph)));
+	const rounds = $derived(
+		mounted ? readRounds(page.url.searchParams.get('rounds'), batch.length) : 1
+	);
+	const query = $derived(
+		batchQuery(
+			batch.map(({ glyph }) => glyph),
+			rounds
+		)
+	);
 	const title = $derived(`${data.script.name} ${batch.length ? 'practice' : 'quiz'}`);
 </script>
 
@@ -32,7 +40,7 @@
 	</div>
 
 	{#key data.script.id + query}
-		<Quiz script={data.script} characters={data.characters} {batch} />
+		<Quiz script={data.script} characters={data.characters} {batch} {rounds} />
 	{/key}
 </section>
 

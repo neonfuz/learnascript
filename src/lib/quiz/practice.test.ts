@@ -1,7 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { getStudyData } from '#lib/server/scripts.js';
 import { readyScripts } from '#lib/scripts/registry.js';
-import { batchQuery, readBatch } from './batch.js';
+import { batchQuery, readBatch, readRounds } from './batch.js';
 import { ChartSelection } from '#lib/chart/selection.svelte.js';
 import { buildQuestions, currentQuestion, reveal, startPractice, submit } from './quiz.js';
 
@@ -49,40 +49,65 @@ describe('chart batches', () => {
 		]);
 	});
 
-	it('shuffles once at the start, then visits each vowel exactly once', () => {
-		const random = vi.fn(() => 0);
-		let state = startPractice(vowels, random);
-		expect(state.questions).not.toEqual(vowels);
-		expect(random).toHaveBeenCalledTimes(4);
-		for (const [i, card] of state.questions.entries()) {
-			expect(currentQuestion(state)).toEqual(card);
-			expect(state.score.total).toBe(i);
-			expect(submit(state, 'wrong', random)).toBe(state);
-			state = submit(state, card.roman, random);
-		}
-		expect(new Set(state.questions)).toEqual(new Set(vowels));
-		expect(random).toHaveBeenCalledTimes(4);
-		expect(currentQuestion(state)).toBeUndefined();
-		expect(state.score).toEqual({ correct: 5, total: 5 });
-		expect(state.retry).toEqual([]);
-		expect(submit(state, 'a', random)).toBe(state);
-	});
-
-	it('retries only revealed characters and resets the score and retry list', () => {
-		let state = startPractice(vowels, () => 0);
-		const revealed = [state.questions[0], state.questions[4]];
-		for (const card of state.questions) {
-			if (revealed.includes(card)) state = reveal(state);
+	it.each([1, 3])('asks each selected vowel exactly %i times', (rounds) => {
+		let state = startPractice(vowels, () => 0, rounds);
+		const asked = new Map<string, number>();
+		while (currentQuestion(state)) {
+			const card = currentQuestion(state)!;
+			asked.set(card.glyph, (asked.get(card.glyph) ?? 0) + 1);
+			expect(state.score.total).toBeLessThan(vowels.length * rounds);
+			expect(submit(state, 'wrong', Math.random)).toBe(state);
 			state = submit(state, card.roman, Math.random);
 		}
-		expect(state.retry).toEqual(revealed);
-		expect(state.score).toEqual({ correct: 3, total: 5 });
-		let retry = startPractice(state.retry!, Math.random);
-		expect(retry.score).toEqual({ correct: 0, total: 0 });
-		expect(new Set(retry.questions)).toEqual(new Set(revealed));
-		for (const card of retry.questions) retry = submit(retry, card.roman, Math.random);
-		expect(retry.score).toEqual({ correct: 2, total: 2 });
-		expect(currentQuestion(retry)).toBeUndefined();
-		expect(retry.retry).toEqual([]);
+		expect([...asked.keys()].sort()).toEqual(vowels.map(({ glyph }) => glyph).sort());
+		expect([...asked.values()]).toEqual(vowels.map(() => rounds));
+		expect(state.score).toEqual({ correct: vowels.length * rounds, total: vowels.length * rounds });
+		expect(state.practice?.retry).toEqual([]);
+		expect(submit(state, 'a', Math.random)).toBe(state);
+	});
+
+	it('draws across all copies and collects each revealed glyph once for retry', () => {
+		let state = startPractice(vowels, () => 0, 3);
+		for (let i = 0; i < 3; i++) {
+			expect(currentQuestion(state)).toBe(vowels[0]);
+			state = submit(reveal(state), vowels[0].roman, () => 0);
+		}
+		expect(currentQuestion(state)).toBe(vowels[1]);
+		expect(state.score).toEqual({ correct: 0, total: 3 });
+		expect(state.practice?.retry).toEqual([vowels[0]]);
+		const retry = startPractice(state.practice!.retry, Math.random);
+		expect(retry.score.total).toBe(0);
+		expect(submit(retry, 'a', Math.random).current).toBeUndefined();
+	});
+
+	it('continues unlimited practice over the selected cards with a running score', () => {
+		const batch = vowels.slice(2, 4);
+		let state = startPractice(batch, Math.random, 'unlimited');
+		for (let i = 0; i < 20; i++) {
+			const card = currentQuestion(state)!;
+			expect(batch).toContain(card);
+			state = submit(i % 2 ? reveal(state) : state, card.roman, Math.random);
+		}
+		expect(state.score).toEqual({ correct: 10, total: 20 });
+		expect(currentQuestion(state)).toBeDefined();
+	});
+
+	it('round-trips study settings and defaults older or invalid links to one round', () => {
+		for (const rounds of [1, 3, 'unlimited'] as const) {
+			const params = new URLSearchParams(batchQuery(['あ'], rounds));
+			expect(readRounds(params.get('rounds'), 1)).toBe(rounds);
+		}
+		for (const value of [
+			null,
+			'',
+			'0',
+			'-1',
+			'1.5',
+			'Infinity',
+			'NaN',
+			String(Number.MAX_SAFE_INTEGER)
+		]) {
+			expect(readRounds(value, 5)).toBe(1);
+		}
 	});
 });

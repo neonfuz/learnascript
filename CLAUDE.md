@@ -45,7 +45,7 @@ pnpm 11 refuses to run dependencies' build scripts unless `pnpm-workspace.yaml` 
   - The logic is plain TypeScript in `quiz/quiz.ts`:
     - answer normalization: NFKC, curly quotes to ASCII, trim, lowercase;
     - questions for each case mode;
-    - full quizzes avoid immediate repeats when possible; selected batches shuffle once and can retry revealed cards;
+    - full quizzes avoid immediate repeats when possible; selected batches support a shuffled number of copies per glyph or unlimited practice, with a retry for characters revealed in a finite session;
     - score = answers given without revealing / all answers.
   - `Quiz.svelte` accepts an answer as soon as it matches. Enter or the Reveal button shows the answer.
   - For cased scripts, the learner picks Uppercase, Lowercase or Both, saved per script in localStorage by `storage.ts`.

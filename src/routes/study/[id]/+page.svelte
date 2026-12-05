@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { snapshot } from '$app/navigation';
 	import { page } from '$app/state';
-	import { batchQuery, readBatch } from '#lib/quiz/batch.js';
+	import { maxRounds, readBatch, readRounds } from '#lib/quiz/batch.js';
 	import { resolve } from '$app/paths';
 	import Chart from '#lib/chart/Chart.svelte';
 	import InfoPanel from '#lib/chart/InfoPanel.svelte';
@@ -23,12 +23,19 @@
 	);
 	const glyphs = $derived(glyphMap(data.characters));
 	const count = $derived(selection.selected.length);
-	const query = $derived(batchQuery(selection.selected));
+	const initialRounds = $derived(
+		mounted ? readRounds(page.url.searchParams.get('rounds'), count) : 1
+	);
+	let rounds = $derived<number | undefined>(initialRounds === 'unlimited' ? 1 : initialRounds);
+	let unlimited = $derived(initialRounds === 'unlimited');
 
 	snapshot({
-		capture: () => [...selection.selected],
-		restore: (glyphs: string[]) => {
-			selection.selected = glyphs;
+		id: 'batch-settings',
+		capture: () => ({ glyphs: [...selection.selected], rounds, unlimited }),
+		restore: (saved: { glyphs: string[]; rounds?: number; unlimited: boolean }) => {
+			selection.selected = saved.glyphs;
+			rounds = saved.rounds;
+			unlimited = saved.unlimited;
 		}
 	});
 </script>
@@ -48,14 +55,37 @@
 	{/if}
 	<p class="batch-hint">Select characters for a practice round, or study the whole script.</p>
 	<div class="batch-controls">
-		<a
-			class="button primary study-link"
-			href={resolve(`/study/[id]/quiz${query}`, { id: data.script.id })}
-		>
-			{count ? `Study selected (${count})` : 'Study full script'}
-		</a>
 		{#if count}
+			<form method="GET" action={resolve('/study/[id]/quiz', { id: data.script.id })}>
+				{#each selection.selected as glyph (glyph)}
+					<input type="hidden" name="glyph" value={glyph} />
+				{/each}
+				<label>
+					Study rounds <input
+						type="number"
+						name="rounds"
+						inputmode="numeric"
+						min="1"
+						max={maxRounds(count)}
+						step="1"
+						required
+						disabled={unlimited}
+						bind:value={rounds}
+					/>
+				</label>
+				<label>
+					<input type="checkbox" name="rounds" value="unlimited" bind:checked={unlimited} /> Unlimited
+				</label>
+				<button type="submit" class="primary study-link">Study selected ({count})</button>
+			</form>
 			<button type="button" onclick={() => (selection.selected = [])}>Clear selection</button>
+		{:else}
+			<a
+				class="button primary study-link"
+				href={resolve('/study/[id]/quiz', { id: data.script.id })}
+			>
+				Study full script
+			</a>
 		{/if}
 	</div>
 
@@ -99,12 +129,23 @@
 		text-align: center;
 	}
 
-	.batch-controls {
+	.batch-controls,
+	form {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.5rem;
 		justify-content: center;
+		align-items: center;
+	}
+
+	.batch-controls {
 		margin-bottom: 1.25rem;
+	}
+
+	input[type='number'] {
+		width: 5em;
+		padding: 0.3em;
+		font: inherit;
 	}
 
 	.study-link {

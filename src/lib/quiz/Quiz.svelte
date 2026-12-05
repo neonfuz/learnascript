@@ -20,15 +20,17 @@
 		type Question,
 		type QuizState
 	} from './quiz.js';
+	import type { StudyRounds } from './batch.js';
 	import { loadCaseMode, saveCaseMode } from './storage.js';
 
 	interface Props {
 		script: Script;
 		characters: readonly Character[];
 		batch: readonly Question[];
+		rounds: StudyRounds;
 	}
 
-	let { script, characters, batch }: Props = $props();
+	let { script, characters, batch, rounds }: Props = $props();
 
 	const practice = $derived(batch.length > 0);
 
@@ -53,12 +55,10 @@
 	let result = $state<HTMLHeadingElement>();
 	const question = $derived(quiz && currentQuestion(quiz));
 
-	function newRound(
-		questions: readonly Question[] = practice
-			? batch
-			: buildQuestions(characters, script.cased, caseMode)
-	) {
-		quiz = practice ? startPractice(questions, Math.random) : startRound(questions, Math.random);
+	function newRound(retry?: readonly Question[]) {
+		quiz = practice
+			? startPractice(retry ?? batch, Math.random, retry ? 1 : rounds)
+			: startRound(buildQuestions(characters, script.cased, caseMode), Math.random);
 		if (input) input.value = '';
 		lastCorrect = undefined;
 	}
@@ -130,16 +130,16 @@
 		</fieldset>
 	{/if}
 
-	{#if quiz?.retry && !question && quiz.score.total}
-		<h3 bind:this={result} tabindex="-1" aria-describedby="practice-score">Round complete</h3>
+	{#if quiz?.practice?.retry && !question && quiz.score.total}
+		<h3 bind:this={result} tabindex="-1" aria-describedby="practice-score">Practice complete</h3>
 		<p id="practice-score">{quiz.score.correct} of {quiz.score.total} correct without revealing.</p>
-		{#if quiz.retry.length}
+		{#if quiz.practice.retry.length}
 			<p>
 				Revealed <strong lang={script.lang} dir={script.dir}>
-					{quiz.retry.map(({ glyph }) => displayGlyph(glyph)).join(' ')}
+					{quiz.practice.retry.map(({ glyph }) => displayGlyph(glyph)).join(' ')}
 				</strong>
 			</p>
-			<button type="button" onclick={() => beginRound(quiz?.retry)}>
+			<button type="button" onclick={() => beginRound(quiz?.practice?.retry)}>
 				Retry revealed characters
 			</button>
 		{/if}
@@ -147,8 +147,10 @@
 	{:else if quiz && !question}
 		<p class="empty">There are no characters to quiz yet.</p>
 	{:else}
-		{#if practice && quiz}
-			<p>Character {quiz.score.total + 1} of {quiz.questions.length}</p>
+		{#if quiz?.practice}
+			<p>Character {quiz.score.total + 1} of {quiz.practice.total}</p>
+		{:else if practice && rounds === 'unlimited'}
+			<p>Unlimited practice</p>
 		{/if}
 		<p
 			class="question"

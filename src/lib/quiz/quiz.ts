@@ -1,4 +1,5 @@
 // Quiz logic, kept free of Svelte so it can be unit tested.
+import type { StudyRounds } from './batch.js';
 import type { Character } from '#lib/scripts/types.js';
 
 /** Which forms of a cased script's letters the quiz asks. Uncased scripts always ask `char`. */
@@ -115,8 +116,12 @@ export interface QuizState {
 	/** Whether the current question's answer has been revealed. */
 	revealed: boolean;
 	score: Score;
-	/** Present in a finite practice round. Collects revealed cards for a retry. */
-	retry?: readonly Question[];
+	practice?: {
+		total: number;
+		/** Copies of each question left in the shuffle, including the current card. */
+		remaining: readonly number[];
+		retry: readonly Question[];
+	};
 }
 
 export function currentQuestion(state: QuizState): Question | undefined {
@@ -133,19 +138,33 @@ export function startRound(questions: readonly Question[], random: Random): Quiz
 	};
 }
 
-/** Shuffles a copy once. A practice round then visits its cards in order. */
-export function startPractice(questions: readonly Question[], random: Random): QuizState {
-	const deck = [...questions];
-	for (let end = deck.length - 1; end > 0; end--) {
-		const index = pickIndex(end + 1, undefined, random);
-		[deck[index], deck[end]] = [deck[end], deck[index]];
+/** Draw from the remaining copies as if the repeated cards formed one shuffled deck. */
+function draw(remaining: readonly number[], total: number, random: Random): number | undefined {
+	if (!total) return undefined;
+	let offset = pickIndex(total, undefined, random);
+	return remaining.findIndex((copies) => {
+		offset -= copies;
+		return offset < 0;
+	});
+}
+
+export function startPractice(
+	questions: readonly Question[],
+	random: Random,
+	rounds: StudyRounds = 1
+): QuizState {
+	if (rounds === 'unlimited') return startRound(questions, random);
+	const total = questions.length * rounds;
+	if (!Number.isSafeInteger(rounds) || rounds < 1 || !Number.isSafeInteger(total)) {
+		throw new RangeError('Choose a positive whole number of rounds within the supported range.');
 	}
+	const remaining = questions.map(() => rounds);
 	return {
-		questions: deck,
-		current: deck.length ? 0 : undefined,
+		questions,
+		current: draw(remaining, total, random),
 		revealed: false,
 		score: emptyScore,
-		retry: []
+		practice: { total, remaining, retry: [] }
 	};
 }
 
@@ -161,13 +180,20 @@ export function submit(state: QuizState, input: string, random: Random): QuizSta
 	const question = currentQuestion(state);
 	if (!question || !isCorrect(input, question)) return state;
 	const score = recordAnswer(state.score, state.revealed);
-	if (state.retry) {
+	if (state.practice && state.current !== undefined) {
+		const { total, retry } = state.practice;
+		const remaining = [...state.practice.remaining];
+		remaining[state.current]--;
 		return {
 			...state,
-			current: score.total < state.questions.length ? score.total : undefined,
+			current: draw(remaining, total - score.total, random),
 			revealed: false,
 			score,
-			retry: state.revealed ? [...state.retry, question] : state.retry
+			practice: {
+				total,
+				remaining,
+				retry: state.revealed && !retry.includes(question) ? [...retry, question] : retry
+			}
 		};
 	}
 	return {
