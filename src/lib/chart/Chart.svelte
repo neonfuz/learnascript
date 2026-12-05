@@ -8,7 +8,7 @@
 <script lang="ts">
 	import { displayGlyph } from '#lib/scripts/display.js';
 	import { glyphMap } from '#lib/scripts/resolve.js';
-	import type { Character, Layout, Script } from '#lib/scripts/types.js';
+	import type { Cell, Character, Layout, Script } from '#lib/scripts/types.js';
 	import type { ChartSelection } from '#lib/chart/selection.svelte.js';
 
 	interface Props {
@@ -48,8 +48,17 @@
 	}
 
 	/** Number of columns in a grid section: its longest row. */
-	function columnCount(rows: (string | null)[][]): number {
+	function columnCount(rows: Cell[][]): number {
 		return Math.max(1, ...rows.map((row) => row.length));
+	}
+
+	/**
+	 * A grid's cells column by column. Each cell is placed by its row and column, so this only sets
+	 * the order for Tab and screen readers: for the kana table that's the gojūon order, which reads
+	 * naturally whether the grid is shown as is or transposed.
+	 */
+	function columnsOf(rows: Cell[][]): Cell[][] {
+		return Array.from({ length: columnCount(rows) }, (_, c) => rows.map((row) => row[c] ?? null));
 	}
 </script>
 
@@ -92,8 +101,8 @@
 					style:--rows={section.rows.length}
 				>
 					<div class="grid">
-						{#each section.rows as row, r (r)}
-							{#each row as glyph, c (c)}
+						{#each columnsOf(section.rows) as column, c (c)}
+							{#each column as glyph, r (r)}
 								{#if glyph !== null}
 									{@render cell(glyph, r + 1, c + 1)}
 								{/if}

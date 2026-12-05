@@ -4,7 +4,11 @@ import type { Character, Layout, Script } from '#lib/scripts/types.js';
 export function resolveLayout(script: Script, characters: readonly Character[]): Layout {
 	if (script.layout) return script.layout;
 	if (script.cased) {
-		return [{ rows: [characters.map((c) => c.char), characters.map((c) => c.lower ?? null)] }];
+		// Two sections rather than two rows, so the cases stay visibly apart when the rows wrap.
+		return [
+			{ rows: [characters.map((c) => c.char)] },
+			{ rows: [characters.map((c) => c.lower ?? null)] }
+		];
 	}
 	return [{ rows: [characters.map((c) => c.char)] }];
 }

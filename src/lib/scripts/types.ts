@@ -21,7 +21,8 @@ export interface LayoutSection {
 	rows: Cell[][];
 	/**
 	 * Keep cells aligned in columns, with `null` cells holding their place (the kana table).
-	 * A grid may be shown transposed on narrow screens so its cells stay large enough to tap.
+	 * A grid is shown transposed on narrow screens so its cells stay large enough to tap, and
+	 * keyboard and screen-reader order runs column by column (the kana table's gojūon order).
 	 */
 	grid?: boolean;
 }
@@ -43,8 +44,8 @@ export interface Script {
 	/** `planned` scripts are listed on the home page without a link and have no data yet. */
 	status: 'ready' | 'planned';
 	/**
-	 * Chart arrangement. Without one, cased scripts get an uppercase row above a lowercase row
-	 * and other scripts a single row, both in data order.
+	 * Chart arrangement. Without one, cased scripts get the uppercase letters above the lowercase
+	 * ones and other scripts a single row, both in data order.
 	 */
 	layout?: Layout;
 }
