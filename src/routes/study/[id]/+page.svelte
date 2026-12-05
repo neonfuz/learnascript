@@ -24,6 +24,13 @@
 
 <section class="study">
 	<h2>{data.script.name}</h2>
+	{#if data.script.id === 'arabic'}
+		<p class="typing-note">
+			Some Arabic sounds use numbers in this quiz. Type <kbd>7</kbd> for
+			<bdi lang="ar" dir="rtl">ح</bdi> and <kbd>9'</kbd> (9 then an apostrophe) for
+			<bdi lang="ar" dir="rtl">ض</bdi>.
+		</p>
+	{/if}
 	<a class="button primary study-link" href={resolve('/study/[id]/quiz', { id: data.script.id })}>
 		Study
 	</a>
@@ -50,6 +57,17 @@
 
 	h2 {
 		margin-bottom: 0.75rem;
+	}
+
+	.typing-note {
+		margin-inline: auto;
+		text-align: center;
+	}
+
+	.typing-note kbd {
+		font:
+			bold 1em ui-monospace,
+			monospace;
 	}
 
 	.study-link {
