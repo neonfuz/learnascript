@@ -1,23 +1,30 @@
 # Learn-A-Script
 
-This svelte-kit project is deployed at learnascript.xyz via netlify.
+Flashcards for learning writing systems, live at [learnascript.xyz](https://learnascript.xyz). Pick a script and browse its chart; hover over or tap a character to see its romanization. Then take the quiz: type the romanization of each character you're shown.
+
+Scripts: Arabic, Armenian, Bopomofo, Cyrillic (Russian), Georgian, Greek, Hangul, Hiragana, Katakana and Thai. Devanagari is planned.
+
+## Development
+
+You need Node 22.17 or later and pnpm.
+
+```bash
+pnpm install
+pnpm dev      # local dev server
+pnpm test     # unit tests, including checks on every script's data
+pnpm build    # static site in build/
+```
+
+Each script's characters are in `src/lib/scripts/data/<id>.csv`. The scripts are listed in `src/lib/scripts/registry.ts`, and their chart arrangements are in `src/lib/scripts/layouts.ts`. See [CLAUDE.md](CLAUDE.md) for how the pieces fit together.
+
+The site is built with SvelteKit as a fully static site, and Netlify deploys it.
 
 ## Links
 
 - [repo](https://github.com/neonfuz/learnascript)
 - [live deploy](https://app.netlify.com/sites/lucid-einstein-96c094)
 
-## Features
-
-### Pronunciation Support
-LearnAScript now includes pronunciation playback using the Web Speech API:
-- **Speaker buttons**: Click the 🔊 button in the Info panel or Quiz to hear character pronunciations
-- **IPA display**: International Phonetic Alphabet transcriptions show phonetic details
-- **Multi-language support**: Pronunciation available for Russian, Japanese, Korean, Greek, Arabic, Thai, Armenian, Georgian, and more
-- **Browser compatibility**: Works in Chrome, Firefox, Safari, and Edge with graceful fallback when unavailable
-
 ## Documentation
 
-- [svelte](https://svelte.dev/docs)
-- [svelte kit](https://kit.svelte.dev/docs)
-- [svelte mui](https://svelte-mui.vercel.app/)
+- [svelte](https://svelte.dev/docs/svelte)
+- [svelte kit](https://svelte.dev/docs/kit)

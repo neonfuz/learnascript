@@ -1,0 +1,8 @@
+# The site is fully static (@sveltejs/adapter-static): `pnpm build` writes it to build/.
+[build]
+command = "pnpm build"
+publish = "build"
+
+[build.environment]
+# SvelteKit 3 needs Node 22.17 or later.
+NODE_VERSION = "24"
