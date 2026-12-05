@@ -19,6 +19,7 @@
 	.audio-credit {
 		color: var(--muted-color);
 		font-size: 0.875rem;
+		margin-inline: auto;
 		text-align: center;
 	}
 </style>
