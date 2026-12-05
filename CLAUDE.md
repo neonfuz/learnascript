@@ -39,14 +39,14 @@ Tooling state as of 2026-12-04:
 
 Parsed by PapaParse with `header: true` and no comment handling, so every non-blank line after the header becomes a row.
 
-| Column | Meaning |
-|---|---|
-| `char` | The character; the uppercase form in bicameral scripts. |
-| `char2` | Lowercase form. Bicameral scripts only; shown by `Euro.svelte`. |
-| `Scholarly` | Academic transliteration in the bicameral CSVs. No code reads it. |
-| `roman` | What the learner types. Lowercase (only the input is lowercased before comparing) and typable on a plain US keyboard: ASCII, no diacritics. Spell the sound, not the letter name (Greek Β is `v`, not `beta`). |
-| `ipa` | IPA without slashes (the UI adds them), in standard notation such as `sˤ` rather than `ṣ`. May be empty. |
-| `pronunciation` | Optional text for speech when `roman` isn't speakable. Arabic needs it because its Arabizi `roman` values (`7`, `9`, `3`, ...) would be read out as numbers. |
+| Column          | Meaning                                                                                                                                                                                                        |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `char`          | The character; the uppercase form in bicameral scripts.                                                                                                                                                        |
+| `char2`         | Lowercase form. Bicameral scripts only; shown by `Euro.svelte`.                                                                                                                                                |
+| `Scholarly`     | Academic transliteration in the bicameral CSVs. No code reads it.                                                                                                                                              |
+| `roman`         | What the learner types. Lowercase (only the input is lowercased before comparing) and typable on a plain US keyboard: ASCII, no diacritics. Spell the sound, not the letter name (Greek Β is `v`, not `beta`). |
+| `ipa`           | IPA without slashes (the UI adds them), in standard notation such as `sˤ` rather than `ṣ`. May be empty.                                                                                                       |
+| `pronunciation` | Optional text for speech when `roman` isn't speakable. Arabic needs it because its Arabizi `roman` values (`7`, `9`, `3`, ...) would be read out as numbers.                                                   |
 
 Nothing validates these files, so keep to these rules:
 

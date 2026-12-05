@@ -1,33 +1,29 @@
-<script>
- import WIP from '$lib/WIP.svelte';
- import './style.css';
- import { dark } from '$lib/state.js';
+<script lang="ts">
+	import '../app.css';
+	import { asset, resolve } from '$app/paths';
+	import type { LayoutProps } from './$types';
+
+	let { children }: LayoutProps = $props();
 </script>
 
-<div id="app" class:dark={$dark}>
-    <div class="background"></div>
+<svelte:head>
+	<link rel="icon" href={asset('favicon.png')} />
+</svelte:head>
 
-    <header>
-        <section>
-            <h1><a href="/">LEARN A SCRIPT . XYZ</a></h1>
-        </section>
-    </header>
+<div class="app">
+	<div class="background" aria-hidden="true"></div>
 
-    <main>
-        <slot/>
-    </main>
+	<header>
+		<section>
+			<h1><a href={resolve('/')}>LEARN A SCRIPT . XYZ</a></h1>
+		</section>
+	</header>
 
-    <footer>
-        <WIP/>
-    </footer>
+	<main>
+		{@render children()}
+	</main>
+
+	<footer>
+		<section>WIP: website is online for testing, not ready for general use</section>
+	</footer>
 </div>
-
-<style>
- h1 a {
-     color: var(--font-color);
-     text-decoration: none;
- }
- h1 a:hover {
-     text-decoration: underline;
- }
-</style>

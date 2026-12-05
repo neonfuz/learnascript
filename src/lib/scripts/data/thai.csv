@@ -1,5 +1,4 @@
 char,roman,ipa
-# Middle Class Consonants (9)
 ก,k,k
 จ,ch,tɕ
 ฉ,ch,tɕʰ
@@ -9,7 +8,6 @@ char,roman,ipa
 ฏ,t,t
 ฐ,th,tʰ
 ฑ,th,tʰ
-# High Class Consonants (11)
 ข,kh,kʰ
 ฃ,kh,kʰ
 ฅ,kh,kʰ
@@ -20,7 +18,6 @@ char,roman,ipa
 ห,h,h
 ฬ,l,l
 ฮ,h,h
-# Low Class Consonants (24)
 ค,kh,kʰ
 ฅ,kh,kʰ
 ฆ,kh,kʰ
@@ -52,7 +49,6 @@ char,roman,ipa
 ฬ,l,l
 อ,,-/
 ฮ,h,h
-# Vowels (20)
 ะ,a,a
 า,aa,aː
 ิ,i,i

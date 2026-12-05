@@ -10,7 +10,9 @@ This svelte-kit project is deployed at learnascript.xyz via netlify.
 ## Features
 
 ### Pronunciation Support
+
 LearnAScript now includes pronunciation playback using the Web Speech API:
+
 - **Speaker buttons**: Click the 🔊 button in the Info panel or Quiz to hear character pronunciations
 - **IPA display**: International Phonetic Alphabet transcriptions show phonetic details
 - **Multi-language support**: Pronunciation available for Russian, Japanese, Korean, Greek, Arabic, Thai, Armenian, Georgian, and more

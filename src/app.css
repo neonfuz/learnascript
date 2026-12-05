@@ -1,0 +1,112 @@
+/* Ported from the old app's style.css; the UI work refines it. */
+@import url('https://fonts.googleapis.com/css2?family=Inter&display=swap');
+
+:root {
+	--box-color: #eff5f9;
+	--box-shadow: 3px 3px 10px #0001, -3px -3px 10px #0001;
+	--font-color: black;
+	--link-color: blue;
+
+	color: var(--font-color);
+	font-family: Inter, sans-serif;
+}
+
+:root.dark {
+	--box-color: #333;
+	--font-color: #ddd;
+	--link-color: #28d;
+}
+
+body {
+	margin: 0;
+}
+
+.app {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	min-height: 100vh;
+	text-align: center;
+	transition: color 0.2s linear;
+}
+
+.background {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: url('/background.png') top / 36rem repeat fixed;
+}
+
+.background::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: url('/background-dark.png') top / 36rem repeat fixed;
+	opacity: 0;
+	transition: opacity 0.2s linear;
+}
+
+:root.dark .background::before {
+	opacity: 1;
+}
+
+p {
+	margin: 0 0 1em;
+	max-width: 40ch;
+	line-height: 1.2em;
+	text-align: left;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	margin: 0 0 0.5em;
+	font-weight: bold;
+}
+
+h1 {
+	margin-bottom: 0;
+	font-size: 1.7rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+}
+
+h3 {
+	font-size: 1.3rem;
+}
+
+a,
+a:visited {
+	color: var(--link-color);
+}
+
+button {
+	padding: 0.4em 0.6em;
+	border: none;
+	outline: solid #ddd 2px;
+	background: white;
+	box-shadow: var(--box-shadow);
+	font-size: 1.2em;
+	font-weight: bold;
+}
+
+button:hover {
+	cursor: pointer;
+	text-decoration: underline;
+}
+
+:is(header, main, footer) > section {
+	max-width: calc(100vw - 4em);
+	margin: 1em;
+	padding: 1rem;
+	border-radius: 0.5em;
+	background: var(--box-color);
+	box-shadow: var(--box-shadow);
+	transition: background 0.2s linear;
+}
