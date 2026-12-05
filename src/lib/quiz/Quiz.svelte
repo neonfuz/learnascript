@@ -14,19 +14,25 @@
 		defaultCaseMode,
 		reveal,
 		startRound,
+		startPractice,
 		submit,
 		type CaseMode,
 		type Question,
 		type QuizState
 	} from './quiz.js';
+	import type { StudyRounds } from './batch.js';
 	import { loadCaseMode, saveCaseMode } from './storage.js';
 
 	interface Props {
 		script: Script;
 		characters: readonly Character[];
+		batch: readonly Question[];
+		rounds: StudyRounds;
 	}
 
-	let { script, characters }: Props = $props();
+	let { script, characters, batch, rounds }: Props = $props();
+
+	const practice = $derived(batch.length > 0);
 
 	const caseOptions: { mode: CaseMode; label: string }[] = [
 		{ mode: 'upper', label: 'Uppercase' },
@@ -46,18 +52,25 @@
 	 */
 	let input = $state<HTMLInputElement>();
 
+	let result = $state<HTMLHeadingElement>();
 	const question = $derived(quiz && currentQuestion(quiz));
 
-	function newRound() {
-		quiz = startRound(buildQuestions(characters, script.cased, caseMode), Math.random);
+	function newRound(retry?: readonly Question[]) {
+		quiz = practice
+			? startPractice(retry ?? batch, Math.random, retry ? 1 : rounds)
+			: startRound(buildQuestions(characters, script.cased, caseMode), Math.random);
 		if (input) input.value = '';
 		lastCorrect = undefined;
 	}
 
-	onMount(() => {
-		if (script.cased) caseMode = loadCaseMode(script.id);
-		newRound();
+	function beginRound(questions?: readonly Question[]) {
+		newRound(questions);
 		void tick().then(() => input?.focus());
+	}
+
+	onMount(() => {
+		if (script.cased && !practice) caseMode = loadCaseMode(script.id);
+		beginRound();
 	});
 
 	function check() {
@@ -67,7 +80,8 @@
 		if (quiz === answered) return;
 		lastCorrect = answered.revealed ? undefined : currentQuestion(answered);
 		input.value = '';
-		input.focus();
+		if (quiz.current === undefined) void tick().then(() => result?.focus());
+		else input.focus();
 	}
 
 	function showAnswer() {
@@ -96,7 +110,7 @@
 </script>
 
 <div class="quiz">
-	{#if script.cased}
+	{#if script.cased && !practice}
 		<fieldset class="case">
 			<legend>Letters</legend>
 			<div class="case-options">
@@ -116,10 +130,33 @@
 		</fieldset>
 	{/if}
 
-	{#if quiz && !question}
+	{#if quiz?.practice?.retry && !question && quiz.score.total}
+		<h3 bind:this={result} tabindex="-1" aria-describedby="practice-score">Practice complete</h3>
+		<p id="practice-score">{quiz.score.correct} of {quiz.score.total} correct without revealing.</p>
+		{#if quiz.practice.retry.length}
+			<p>
+				Revealed <strong lang={script.lang} dir={script.dir}>
+					{quiz.practice.retry.map(({ glyph }) => displayGlyph(glyph)).join(' ')}
+				</strong>
+			</p>
+			<button type="button" onclick={() => beginRound(quiz?.practice?.retry)}>
+				Retry revealed characters
+			</button>
+		{/if}
+		<button type="button" onclick={() => beginRound()}>Practice selection again</button>
+	{:else if quiz && !question}
 		<p class="empty">There are no characters to quiz yet.</p>
 	{:else}
-		<p class="question">
+		{#if quiz?.practice}
+			<p>Character {quiz.score.total + 1} of {quiz.practice.total}</p>
+		{:else if practice && rounds === 'unlimited'}
+			<p>Unlimited practice</p>
+		{/if}
+		<p
+			class="question"
+			aria-live={practice ? 'polite' : undefined}
+			aria-atomic={practice || undefined}
+		>
 			<span class="visually-hidden">Character:</span>
 			<span class="glyph" lang={script.lang} dir={script.dir}>
 				{question ? displayGlyph(question.glyph) : ''}

@@ -1,7 +1,7 @@
 <!--
 	@component
 	A script's chart, drawn from its layout: sections of rows of cells. Each glyph is a button
-	that previews its character in the info panel on hover or keyboard focus and pins it on click
+	that previews its character in the info panel on hover or keyboard focus and toggles its selection on click
 	or tap (see `ChartSelection`). Rows wrap when they don't fit; `grid` sections keep their columns
 	aligned and are transposed when they're too wide for the chart.
 -->
@@ -43,10 +43,6 @@
 		}
 	}
 
-	function onkeydown(event: KeyboardEvent) {
-		if (event.key === 'Escape' && selection.pinned !== null) selection.pinned = null;
-	}
-
 	/** Number of columns in a grid section: its longest row. */
 	function columnCount(rows: Cell[][]): number {
 		return Math.max(1, ...rows.map((row) => row.length));
@@ -62,21 +58,19 @@
 	}
 </script>
 
-<svelte:window {onkeydown} />
-
 {#snippet cell(glyph: string, row?: number, column?: number)}
 	<button
 		type="button"
 		class="cell"
 		aria-label={label(glyph)}
-		aria-pressed={selection.pinned === glyph}
+		aria-pressed={selection.selected.includes(glyph)}
 		style:--row={row}
 		style:--column={column}
 		onpointerenter={(event) => onpointerenter(event, glyph)}
 		onpointerleave={(event) => onpointerleave(event, glyph)}
 		onfocus={(event) => onfocus(event, glyph)}
 		onblur={() => selection.endPreview(glyph)}
-		onclick={() => selection.togglePin(glyph)}
+		onclick={() => selection.toggle(glyph)}
 	>
 		{displayGlyph(glyph)}
 	</button>
