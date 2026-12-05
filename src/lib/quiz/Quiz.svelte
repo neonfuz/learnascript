@@ -1,7 +1,8 @@
 <!--
 	@component
 	Flashcard quiz: shows random characters of `script` and waits for their romanization.
-	Key it by script id so moving to another script starts a new instance.
+	Key it by script id so moving to another script starts a new instance. The answer field is
+	described by the element with id `quiz-instructions`, which the page provides.
 -->
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
@@ -138,7 +139,7 @@
 			autocapitalize="off"
 			autocorrect="off"
 			spellcheck="false"
-			aria-describedby="quiz-hint"
+			aria-describedby="quiz-instructions"
 		/>
 
 		<div class="feedback" aria-live="polite">
@@ -170,11 +171,6 @@
 				</span>
 			</p>
 		</div>
-
-		<p id="quiz-hint" class="hint">
-			The next character comes up as soon as your answer is right. Stuck? Press
-			<kbd>Enter</kbd> or Reveal to see the answer, then type it to go on. Revealed answers don't score.
-		</p>
 	{/if}
 </div>
 
@@ -322,21 +318,6 @@
 	.score-value {
 		font-weight: bold;
 		font-variant-numeric: tabular-nums;
-	}
-
-	.hint {
-		max-width: 34ch;
-		font-size: 0.9rem;
-		line-height: 1.35;
-		opacity: 0.85;
-	}
-
-	kbd {
-		padding: 0 0.3em;
-		border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
-		border-radius: 0.25em;
-		font: inherit;
-		font-size: 0.9em;
 	}
 
 	.empty {
