@@ -6,6 +6,7 @@
 -->
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
+	import { playPronunciation } from '#lib/audio/pronunciation.js';
 	import { displayGlyph } from '#lib/scripts/display.js';
 	import type { Character, Script } from '#lib/scripts/types.js';
 	import {
@@ -78,14 +79,19 @@
 		const answered = quiz;
 		quiz = submit(answered, input.value, Math.random);
 		if (quiz === answered) return;
-		lastCorrect = answered.revealed ? undefined : currentQuestion(answered);
+		const completed = currentQuestion(answered);
+		playPronunciation(script.id, completed?.roman);
+		lastCorrect = answered.revealed ? undefined : completed;
 		input.value = '';
 		if (quiz.current === undefined) void tick().then(() => result?.focus());
 		else input.focus();
 	}
 
 	function showAnswer() {
-		if (quiz) quiz = reveal(quiz);
+		if (quiz && !quiz.revealed && question) {
+			playPronunciation(script.id, question.roman);
+			quiz = reveal(quiz);
+		}
 		input?.focus();
 	}
 
