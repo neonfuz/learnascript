@@ -82,7 +82,15 @@ export const scripts: readonly Script[] = [
 		status: 'ready',
 		layout: layouts.katakana
 	},
-	{ id: 'thai', name: 'Thai (Thai)', lang: 'th', dir: 'ltr', cased: false, status: 'ready' }
+	{
+		id: 'thai',
+		name: 'Thai (Thai)',
+		lang: 'th',
+		dir: 'ltr',
+		cased: false,
+		status: 'ready',
+		layout: layouts.thai
+	}
 ];
 
 /** Scripts that have data and study pages. */

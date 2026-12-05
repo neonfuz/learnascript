@@ -90,6 +90,31 @@ export const layouts = {
 			]
 		}
 	],
+	thai: [
+		// Consonants by tone class, each in alphabetical order. ฃ and ฅ are obsolete.
+		{ title: 'Middle Class (อักษรกลาง)', rows: [['ก', 'จ', 'ฎ', 'ฏ', 'ด', 'ต', 'บ', 'ป', 'อ']] },
+		{
+			title: 'High Class (อักษรสูง)',
+			rows: [['ข', 'ฃ', 'ฉ', 'ฐ', 'ถ', 'ผ', 'ฝ', 'ศ', 'ษ', 'ส', 'ห']]
+		},
+		{
+			title: 'Low Class (อักษรต่ำ)',
+			rows: [
+				['ค', 'ฅ', 'ฆ', 'ง', 'ช', 'ซ', 'ฌ', 'ญ'],
+				['ฑ', 'ฒ', 'ณ', 'ท', 'ธ', 'น', 'พ', 'ฟ'],
+				['ภ', 'ม', 'ย', 'ร', 'ล', 'ว', 'ฬ', 'ฮ']
+			]
+		},
+		{
+			// Each short vowel comes just before its long partner (ะ ั then า, ิ then ี, ...).
+			title: 'Vowels (สระ)',
+			rows: [
+				['ะ', 'ั', 'า', 'ำ'],
+				['ิ', 'ี', 'ึ', 'ื', 'ุ', 'ู'],
+				['เ', 'แ', 'โ', 'ใ', 'ไ']
+			]
+		}
+	],
 	arabic: [
 		{
 			// Traditional hijāʾī order, grouped by letter shape. Shown right to left.
