@@ -115,6 +115,8 @@ export interface QuizState {
 	/** Whether the current question's answer has been revealed. */
 	revealed: boolean;
 	score: Score;
+	/** Present in a finite practice round. Collects revealed cards for a retry. */
+	retry?: readonly Question[];
 }
 
 export function currentQuestion(state: QuizState): Question | undefined {
@@ -131,21 +133,47 @@ export function startRound(questions: readonly Question[], random: Random): Quiz
 	};
 }
 
+/** Shuffles a copy once. A practice round then visits its cards in order. */
+export function startPractice(questions: readonly Question[], random: Random): QuizState {
+	const deck = [...questions];
+	for (let end = deck.length - 1; end > 0; end--) {
+		const index = pickIndex(end + 1, undefined, random);
+		[deck[index], deck[end]] = [deck[end], deck[index]];
+	}
+	return {
+		questions: deck,
+		current: deck.length ? 0 : undefined,
+		revealed: false,
+		score: emptyScore,
+		retry: []
+	};
+}
+
 export function reveal(state: QuizState): QuizState {
 	return state.current === undefined || state.revealed ? state : { ...state, revealed: true };
 }
 
 /**
  * Checks what the learner has typed so far. If it answers the current question, scores it and
- * moves to a different random question; otherwise returns `state` unchanged.
+ * advances the round; otherwise returns `state` unchanged.
  */
 export function submit(state: QuizState, input: string, random: Random): QuizState {
 	const question = currentQuestion(state);
 	if (!question || !isCorrect(input, question)) return state;
+	const score = recordAnswer(state.score, state.revealed);
+	if (state.retry) {
+		return {
+			...state,
+			current: score.total < state.questions.length ? score.total : undefined,
+			revealed: false,
+			score,
+			retry: state.revealed ? [...state.retry, question] : state.retry
+		};
+	}
 	return {
 		questions: state.questions,
 		current: pickIndex(state.questions.length, state.current, random),
 		revealed: false,
-		score: recordAnswer(state.score, state.revealed)
+		score
 	};
 }

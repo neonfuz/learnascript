@@ -14,6 +14,7 @@
 		defaultCaseMode,
 		reveal,
 		startRound,
+		startPractice,
 		submit,
 		type CaseMode,
 		type Question,
@@ -24,9 +25,10 @@
 	interface Props {
 		script: Script;
 		characters: readonly Character[];
+		practice?: boolean;
 	}
 
-	let { script, characters }: Props = $props();
+	let { script, characters, practice = false }: Props = $props();
 
 	const caseOptions: { mode: CaseMode; label: string }[] = [
 		{ mode: 'upper', label: 'Uppercase' },
@@ -46,18 +48,25 @@
 	 */
 	let input = $state<HTMLInputElement>();
 
+	let result = $state<HTMLHeadingElement>();
 	const question = $derived(quiz && currentQuestion(quiz));
 
-	function newRound() {
-		quiz = startRound(buildQuestions(characters, script.cased, caseMode), Math.random);
+	function newRound(
+		questions: readonly Question[] = buildQuestions(characters, script.cased, caseMode)
+	) {
+		quiz = practice ? startPractice(questions, Math.random) : startRound(questions, Math.random);
 		if (input) input.value = '';
 		lastCorrect = undefined;
 	}
 
+	function beginRound(questions?: readonly Question[]) {
+		newRound(questions);
+		void tick().then(() => input?.focus());
+	}
+
 	onMount(() => {
 		if (script.cased) caseMode = loadCaseMode(script.id);
-		newRound();
-		void tick().then(() => input?.focus());
+		beginRound();
 	});
 
 	function check() {
@@ -67,7 +76,8 @@
 		if (quiz === answered) return;
 		lastCorrect = answered.revealed ? undefined : currentQuestion(answered);
 		input.value = '';
-		input.focus();
+		if (quiz.current === undefined) void tick().then(() => result?.focus());
+		else input.focus();
 	}
 
 	function showAnswer() {
@@ -116,10 +126,31 @@
 		</fieldset>
 	{/if}
 
-	{#if quiz && !question}
+	{#if quiz?.retry && !question && quiz.score.total}
+		<h3 bind:this={result} tabindex="-1" aria-describedby="practice-score">Round complete</h3>
+		<p id="practice-score">{quiz.score.correct} of {quiz.score.total} correct without revealing.</p>
+		{#if quiz.retry.length}
+			<p>
+				Revealed <strong lang={script.lang} dir={script.dir}>
+					{quiz.retry.map(({ glyph }) => displayGlyph(glyph)).join(' ')}
+				</strong>
+			</p>
+			<button type="button" onclick={() => beginRound(quiz?.retry)}>
+				Retry revealed characters
+			</button>
+		{/if}
+		<button type="button" onclick={() => beginRound()}>Practice all five again</button>
+	{:else if quiz && !question}
 		<p class="empty">There are no characters to quiz yet.</p>
 	{:else}
-		<p class="question">
+		{#if practice && quiz}
+			<p>Character {quiz.score.total + 1} of {quiz.questions.length}</p>
+		{/if}
+		<p
+			class="question"
+			aria-live={practice ? 'polite' : undefined}
+			aria-atomic={practice || undefined}
+		>
 			<span class="visually-hidden">Character:</span>
 			<span class="glyph" lang={script.lang} dir={script.dir}>
 				{question ? displayGlyph(question.glyph) : ''}

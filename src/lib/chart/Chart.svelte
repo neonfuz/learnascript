@@ -6,6 +6,8 @@
 	aligned and are transposed when they're too wide for the chart.
 -->
 <script lang="ts">
+	import { resolve } from '$app/paths';
+	import { hiraganaVowels } from '#lib/quiz/hiragana.js';
 	import { displayGlyph } from '#lib/scripts/display.js';
 	import { glyphMap } from '#lib/scripts/resolve.js';
 	import type { Cell, Character, Layout, Script } from '#lib/scripts/types.js';
@@ -83,6 +85,18 @@
 {/snippet}
 
 <div class="chart" lang={script.lang} dir={script.dir}>
+	{#if script.id === 'hiragana'}
+		<div class="practice" lang="en">
+			<span>Vowels <strong lang="ja">{hiraganaVowels.map(displayGlyph).join(' ')}</strong></span>
+			<a
+				class="button"
+				href={resolve('/study/hiragana/practice')}
+				aria-label="Practice these 5 Hiragana vowels"
+			>
+				Practice these 5
+			</a>
+		</div>
+	{/if}
 	<!-- Not keyed: a glyph can appear more than once. -->
 	{#each layout as section, index (index)}
 		<div class="section" class:grid-section={section.grid}>
@@ -140,6 +154,14 @@
 		align-items: center;
 		gap: 1.25rem;
 		width: 100%;
+	}
+
+	.practice {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem 1rem;
 	}
 
 	.section {
