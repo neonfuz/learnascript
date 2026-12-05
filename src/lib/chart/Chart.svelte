@@ -6,6 +6,7 @@
 	aligned and are transposed when they're too wide for the chart.
 -->
 <script lang="ts">
+	import { playPronunciation } from '#lib/audio/pronunciation.js';
 	import { displayGlyph } from '#lib/scripts/display.js';
 	import { glyphMap } from '#lib/scripts/resolve.js';
 	import type { Cell, Character, Layout, Script } from '#lib/scripts/types.js';
@@ -25,6 +26,11 @@
 	function label(glyph: string): string {
 		const roman = glyphs.get(glyph)?.roman;
 		return roman ? `${displayGlyph(glyph)}, ${roman}` : displayGlyph(glyph);
+	}
+
+	function selectGlyph(glyph: string) {
+		selection.toggle(glyph);
+		playPronunciation(script.id, glyphs.get(glyph)?.roman);
 	}
 
 	function onpointerenter(event: PointerEvent, glyph: string) {
@@ -70,7 +76,7 @@
 		onpointerleave={(event) => onpointerleave(event, glyph)}
 		onfocus={(event) => onfocus(event, glyph)}
 		onblur={() => selection.endPreview(glyph)}
-		onclick={() => selection.toggle(glyph)}
+		onclick={() => selectGlyph(glyph)}
 	>
 		{displayGlyph(glyph)}
 	</button>
