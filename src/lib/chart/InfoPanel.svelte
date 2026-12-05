@@ -1,7 +1,7 @@
 <!--
 	@component
 	Shows the chart cell that's hovered, focused or pinned: the glyph, its other case in cased
-	scripts, and its romanization. Fixed size, so the page doesn't shift as it fills in.
+	scripts, the quiz spelling and the pronunciation when available.
 -->
 <script lang="ts">
 	import { displayGlyph } from '#lib/scripts/display.js';
@@ -24,70 +24,77 @@
 	});
 </script>
 
-<div class="info">
+<div class="info" role="status">
 	{#if glyph !== null && character}
-		<span class="glyph" lang={script.lang} dir={script.dir}>{displayGlyph(glyph)}</span>
-		<span class="details">
+		<div class="forms" lang={script.lang} dir={script.dir}>
+			<span class="glyph">{displayGlyph(glyph)}</span>
 			{#if otherCase}
-				<span class="other" lang={script.lang} dir={script.dir}>{displayGlyph(otherCase)}</span>
+				<span class="other">{displayGlyph(otherCase)}</span>
 			{/if}
-			<span class="roman">{character.roman}</span>
-		</span>
+		</div>
+		<div class="details">
+			<span class="visually-hidden">Type in the quiz</span>
+			<kbd>{character.roman}</kbd>
+			{#if character.ipa}
+				<span class="pronunciation">IPA /{character.ipa}/</span>
+			{/if}
+		</div>
 	{:else}
-		<span class="hint">Hover or tap a character</span>
+		<span class="hint">Select a character to see what to type.</span>
 	{/if}
 </div>
 
 <style>
-	/* Narrow screens: a short bar, glyph beside the details. */
 	.info {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		justify-content: center;
-		gap: 1.5rem;
+		gap: 0.5rem 1rem;
 		width: 100%;
-		height: 6rem;
-		padding: 0.5rem 1rem;
-		overflow: hidden;
+		min-height: 6.25rem;
+		padding: 0.5rem;
 		border: 2px solid var(--border-color);
 		border-radius: 1rem;
 		background: var(--box-color);
 	}
 
-	.glyph {
-		font-size: 3.5rem;
+	.forms {
+		display: flex;
+		align-items: baseline;
+		gap: 0.25rem;
 		line-height: 1.2;
 	}
 
-	.details {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 0.25rem;
+	.glyph {
+		font-size: 3.5rem;
 	}
 
 	.other {
 		font-size: 1.5rem;
-		line-height: 1.2;
 	}
 
-	.roman {
-		font-size: 1.6rem;
-		font-weight: bold;
-		line-height: 1.2;
+	.details {
+		display: grid;
+		gap: 0.125rem;
 	}
 
-	.hint {
+	kbd {
+		font:
+			bold 1.6rem / 1.2 ui-monospace,
+			monospace;
+	}
+
+	.hint,
+	.pronunciation {
 		color: var(--muted-color);
 	}
 
-	/* Wide screens: a box beside the chart, glyph above the details. */
 	@media (width >= 48rem) {
 		.info {
 			flex-direction: column;
-			gap: 0.5rem;
 			width: 11rem;
-			height: 13rem;
+			min-height: 13rem;
 		}
 
 		.glyph {

@@ -39,7 +39,7 @@ pnpm 11 refuses to run dependencies' build scripts unless `pnpm-workspace.yaml` 
 - **Chart page** (`/study/[id]`):
   - `Chart.svelte` draws any layout as buttons.
   - `selection.svelte.ts` tracks the previewed cell (mouse hover or keyboard focus) separately from the pinned one (click or tap; Escape unpins).
-  - `InfoPanel.svelte` shows the selection at a fixed size.
+  - `InfoPanel.svelte` shows the selected glyph, quiz spelling and optional IPA pronunciation.
   - On narrow screens a container query transposes grid sections. Their cells go into the page column by column, so focus order stays in gojūon order either way.
 - **Quiz** (`/study/[id]/quiz`):
   - The logic is plain TypeScript in `quiz/quiz.ts`:
@@ -65,7 +65,7 @@ pnpm 11 refuses to run dependencies' build scripts unless `pnpm-workspace.yaml` 
 - Spell the sound, not the letter name: Greek Β is `v`, not `beta`. Romanizations may repeat across rows.
 - Cased scripts have `lower` on every row, and uncased scripts on none.
 - No glyph appears in two rows, and every glyph appears in its layout exactly once.
-- `ipa` is optional and isn't displayed. It's kept for pronunciation features that may come back.
+- `ipa` is optional and appears as a pronunciation guide in the chart.
 
 ## Adding a script
 
