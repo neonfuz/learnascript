@@ -1,0 +1,345 @@
+<!--
+	@component
+	Flashcard quiz: shows random characters of `script` and waits for their romanization.
+	Key it by script id so moving to another script starts a new instance.
+-->
+<script lang="ts">
+	import { onMount, tick } from 'svelte';
+	import { displayGlyph } from '#lib/scripts/display.js';
+	import type { Character, Script } from '#lib/scripts/types.js';
+	import {
+		buildQuestions,
+		currentQuestion,
+		defaultCaseMode,
+		reveal,
+		startRound,
+		submit,
+		type CaseMode,
+		type Question,
+		type QuizState
+	} from './quiz.js';
+	import { loadCaseMode, saveCaseMode } from './storage.js';
+
+	interface Props {
+		script: Script;
+		characters: readonly Character[];
+	}
+
+	let { script, characters }: Props = $props();
+
+	const caseOptions: { mode: CaseMode; label: string }[] = [
+		{ mode: 'upper', label: 'Uppercase' },
+		{ mode: 'lower', label: 'Lowercase' },
+		{ mode: 'both', label: 'Both' }
+	];
+
+	let caseMode = $state<CaseMode>(defaultCaseMode);
+	/** Undefined until mounted: questions are random, so they're only picked in the browser. */
+	let quiz = $state.raw<QuizState>();
+	/** The last question answered without revealing it, for the "Correct" message. */
+	let lastCorrect = $state.raw<Question>();
+	/**
+	 * The answer field. The field itself holds what's been typed, not component state: clearing a
+	 * `value={answer}` attribute misses a one-keystroke answer (it goes '' → 'a' → '' in one event,
+	 * so nothing looks changed), and `bind:value` can write the old text back after a correct answer.
+	 */
+	let input = $state<HTMLInputElement>();
+
+	const question = $derived(quiz && currentQuestion(quiz));
+
+	function newRound() {
+		quiz = startRound(buildQuestions(characters, script.cased, caseMode), Math.random);
+		if (input) input.value = '';
+		lastCorrect = undefined;
+	}
+
+	onMount(() => {
+		if (script.cased) caseMode = loadCaseMode(script.id);
+		newRound();
+		void tick().then(() => input?.focus());
+	});
+
+	function check() {
+		if (!quiz || !input) return;
+		const answered = quiz;
+		quiz = submit(answered, input.value, Math.random);
+		if (quiz === answered) return;
+		lastCorrect = answered.revealed ? undefined : currentQuestion(answered);
+		input.value = '';
+		input.focus();
+	}
+
+	function showAnswer() {
+		if (quiz) quiz = reveal(quiz);
+		input?.focus();
+	}
+
+	function oninput(event: Event) {
+		// Wait for an input method (such as a CJK keyboard) to finish composing.
+		if (!(event instanceof InputEvent && event.isComposing)) check();
+	}
+
+	function onkeydown(event: KeyboardEvent) {
+		// Enter can't be part of a romanization, so it reveals. Ignore the Enter that commits an
+		// input method's text (Safari reports it with keyCode 229 rather than isComposing).
+		if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
+		event.preventDefault();
+		showAnswer();
+	}
+
+	function changeCaseMode(mode: CaseMode) {
+		caseMode = mode;
+		saveCaseMode(script.id, mode);
+		newRound();
+	}
+</script>
+
+<div class="quiz">
+	{#if script.cased}
+		<fieldset class="case">
+			<legend>Letters</legend>
+			<div class="case-options">
+				{#each caseOptions as { mode, label } (mode)}
+					<label>
+						<input
+							type="radio"
+							name="case-mode"
+							value={mode}
+							checked={caseMode === mode}
+							onchange={() => changeCaseMode(mode)}
+						/>
+						{label}
+					</label>
+				{/each}
+			</div>
+		</fieldset>
+	{/if}
+
+	{#if quiz && !question}
+		<p class="empty">There are no characters to quiz yet.</p>
+	{:else}
+		<p class="question">
+			<span class="visually-hidden">Character:</span>
+			<span class="glyph" lang={script.lang} dir={script.dir}>
+				{question ? displayGlyph(question.glyph) : ''}
+			</span>
+		</p>
+
+		<label class="answer-label" for="quiz-answer">Type its romanization</label>
+		<input
+			bind:this={input}
+			id="quiz-answer"
+			class="answer"
+			type="text"
+			{oninput}
+			oncompositionend={check}
+			{onkeydown}
+			autocomplete="off"
+			autocapitalize="off"
+			autocorrect="off"
+			spellcheck="false"
+			aria-describedby="quiz-hint"
+		/>
+
+		<div class="feedback" aria-live="polite">
+			{#if quiz?.revealed && question}
+				<p class="revealed">
+					Answer: <strong>{question.roman}</strong>
+				</p>
+			{:else if lastCorrect}
+				<p class="correct">
+					Correct: <span lang={script.lang} dir={script.dir}>
+						{displayGlyph(lastCorrect.glyph)}
+					</span>
+					is <strong>{lastCorrect.roman}</strong>
+				</p>
+			{/if}
+		</div>
+
+		<div class="controls">
+			<button type="button" onclick={showAnswer} disabled={!question || quiz?.revealed}>
+				Reveal
+			</button>
+			<p class="score">
+				Score
+				<span class="score-value" aria-hidden="true">
+					{quiz?.score.correct ?? 0} / {quiz?.score.total ?? 0}
+				</span>
+				<span class="visually-hidden">
+					{quiz?.score.correct ?? 0} correct out of {quiz?.score.total ?? 0}
+				</span>
+			</p>
+		</div>
+
+		<p id="quiz-hint" class="hint">
+			The next character comes up as soon as your answer is right. Stuck? Press
+			<kbd>Enter</kbd> or Reveal to see the answer, then type it to go on. Revealed answers don't score.
+		</p>
+	{/if}
+</div>
+
+<style>
+	.quiz {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	p {
+		margin: 0;
+		max-width: none;
+		text-align: center;
+	}
+
+	.visually-hidden {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.case {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		margin: 0;
+		padding: 0;
+		border: none;
+	}
+
+	.case legend {
+		float: left;
+		padding: 0;
+		font-weight: bold;
+	}
+
+	.case-options {
+		display: flex;
+		border-radius: 0.4em;
+		box-shadow: var(--box-shadow);
+		overflow: hidden;
+	}
+
+	.case-options label {
+		display: flex;
+		align-items: center;
+		gap: 0.3em;
+		padding: 0.35em 0.6em;
+		cursor: pointer;
+	}
+
+	.case-options label + label {
+		border-left: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+	}
+
+	.case-options label:has(input:checked) {
+		background: color-mix(in srgb, var(--link-color) 18%, transparent);
+		font-weight: bold;
+	}
+
+	.case-options input {
+		margin: 0;
+		accent-color: var(--link-color);
+	}
+
+	.question {
+		/* Keep the card from jumping between short and tall glyphs, or before the first one. */
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 1.4em;
+		height: 1.4em;
+		font-size: clamp(6rem, 35vw, 9rem);
+		line-height: 1;
+	}
+
+	.answer-label {
+		font-weight: bold;
+	}
+
+	.answer {
+		box-sizing: border-box;
+		width: min(100%, 14rem);
+		padding: 0.35em 0.5em;
+		border: 2px solid color-mix(in srgb, var(--font-color) 35%, transparent);
+		border-radius: 0.4em;
+		background: color-mix(in srgb, var(--box-color) 80%, white);
+		color: var(--font-color);
+		/* At least 16px, or iOS zooms in on focus. */
+		font: inherit;
+		font-size: 1.5rem;
+		text-align: center;
+	}
+
+	:global(:root.dark) .answer {
+		background: color-mix(in srgb, var(--box-color) 80%, black);
+	}
+
+	.answer:focus-visible {
+		border-color: var(--link-color);
+		outline: 2px solid color-mix(in srgb, var(--link-color) 40%, transparent);
+		outline-offset: 1px;
+	}
+
+	.feedback {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 2rem;
+	}
+
+	.revealed {
+		font-size: 1.3rem;
+	}
+
+	.correct {
+		opacity: 0.8;
+	}
+
+	.controls {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 0.75rem 1.5rem;
+	}
+
+	button:disabled {
+		cursor: default;
+		opacity: 0.5;
+		text-decoration: none;
+	}
+
+	.score {
+		font-size: 1.1rem;
+	}
+
+	.score-value {
+		font-weight: bold;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.hint {
+		max-width: 34ch;
+		font-size: 0.9rem;
+		line-height: 1.35;
+		opacity: 0.85;
+	}
+
+	kbd {
+		padding: 0 0.3em;
+		border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+		border-radius: 0.25em;
+		font: inherit;
+		font-size: 0.9em;
+	}
+
+	.empty {
+		margin: 2rem 0;
+	}
+</style>
