@@ -6,7 +6,7 @@ export interface Character {
 	lower?: string;
 	/** What the learner types for it: lowercase ASCII such as `ka`, `sh`, or `9'`. */
 	roman: string;
-	/** IPA transcription. Kept in the data for later; the UI doesn't show it. */
+	/** Optional IPA transcription shown in the chart. */
 	ipa?: string;
 }
 
