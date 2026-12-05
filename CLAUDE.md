@@ -4,58 +4,71 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Learn A Script teaches writing systems with flashcards: pick a script, browse its chart, then get quizzed by typing each character's romanization. It is a SvelteKit app deployed to learnascript.xyz by Netlify (`@sveltejs/adapter-auto`). There is no backend: each study page fetches its script's data from `static/langs/<id>.csv` in the browser.
+Learn A Script (learnascript.xyz) teaches writing systems with flashcards. The learner picks a script, browses its chart, then takes a quiz by typing each character's romanization. The site is fully static: `@sveltejs/adapter-static` prerenders every page at build time, and Netlify serves `build/` (`netlify.toml`). Nothing runs on a server.
 
-Stack: SvelteKit 2, Svelte 4 syntax (`export let`, `$:`, `on:click`; no runes), Vite 5, plain JS with JSDoc types, pnpm. `papaparse` parses the CSVs and `svelte-mui` supplies the quiz text field. `rxdb`, `rxjs`, and `svelte-loadable` are installed but unused.
+Stack: Svelte 5 (runes only), SvelteKit 3, Vite 8, TypeScript, Vitest, ESLint and Prettier, pnpm. SvelteKit 3 differs from older examples:
+
+- There's no `svelte.config.js`. Kit options go in the `sveltekit()` plugin in `vite.config.ts`.
+- There's no `$lib`. Import with `#lib/...` (package.json `imports`) and include the `.js` extension: `#lib/scripts/registry.js`.
+- Use `$app/state`, not `$app/stores`. Build links with `resolve('/study/[id]', { id })` and static file URLs with `asset('favicon.png')` from `$app/paths`.
 
 ## Commands
 
 ```bash
-pnpm dev     # dev server; each script lives at /study/<id>
-pnpm build
-pnpm check   # svelte-check (types + a11y)
-pnpm lint    # currently crashes, see below
+pnpm dev       # dev server
+pnpm build     # prerender into build/; fails if any script's data is invalid
+pnpm preview   # serve build/ (restart it after rebuilding)
+pnpm check     # svelte-check: types and a11y
+pnpm lint      # prettier --check, then eslint with typed rules
+pnpm format    # prettier --write
+pnpm test      # every test, once
+pnpm vitest run src/lib/quiz/quiz.test.ts -t normalizeAnswer   # one file or test
 ```
 
-There is no test suite. Verify changes with `build` and `check`, and by using the chart and quiz of each affected script in the dev server.
+`check`, `lint`, `test` and `build` all pass with no errors or warnings; keep it that way. Vitest runs plain TypeScript tests in Node only, so logic belongs in `.ts` modules where it can be tested, not in components.
 
-Tooling state as of 2026-12-04:
-
-- **pnpm 11:** `pnpm install` exits with `ERR_PNPM_IGNORED_BUILDS` because the repo doesn't record whether esbuild, @parcel/watcher, rxdb, and svelte-preprocess may run build scripts. The packages still get installed, but pnpm 11 repeats that check before every script, so a plain `pnpm build` fails too. Run scripts as `pnpm --config.verify-deps-before-run=false <script>`, and don't commit the placeholder `pnpm-workspace.yaml` that pnpm writes.
-- **`check`** reports 85 errors and 38 warnings before any change: implicit `any` from `strict` + `checkJs` in the chart layouts and `util.js`, missing `@types/papaparse`, and a11y warnings about click handlers on non-interactive elements. Make sure a change doesn't raise the counts. The script doesn't run `svelte-kit sync`, so build once on a fresh clone or the counts come out higher.
-- **`lint`** crashes: `.eslintrc.cjs` still configures the old `svelte3` plugin and processor, but `package.json` installs `eslint-plugin-svelte`.
+pnpm 11 refuses to run dependencies' build scripts unless `pnpm-workspace.yaml` allows them (`allowBuilds`). If a new dependency needs one, add it there deliberately.
 
 ## How it fits together
 
-- The `languages` array in `src/routes/+page.svelte` is the list of scripts. `wip: true` files an entry under "Planned"; its study page fails to load until the CSV exists.
-- `src/routes/study/[lang]/+page.svelte` loads the CSV with `getlang()` (`src/lib/util.js`), shows `Info` beside `Chart`, and swaps in `Quiz` when Study is clicked.
-- `Chart.svelte` picks the layout component for the script id from `pathMap`. Layouts receive `chars` (the parsed rows) and `bind:info`, the hovered or click-pinned row that `Info.svelte` displays.
-- `Quiz.svelte` shows random rows (never the same one twice in a row) and advances as soon as `input.toLowerCase() === row.roman`. Clicking the character speaks it and double-clicking reveals the answer; the score counts answers given without a reveal. The study page hardcodes `options.cases = 1`, so the quiz only ever shows `char`; lowercase `char2` appears only in charts.
-- `pronunciation.js` speaks `row.pronunciation` if present, otherwise `row.roman`, with `utterance.lang = langMap[id]` (the raw id if unmapped). The browser chooses the voice from that tag: `getVoicesForLanguage()` always returns `[]` because nothing calls `initializeSpeechSynthesis()`.
-- `src/lib/state.js` holds the only stores: `dark` (toggled from the footer, `WIP.svelte`) and `pronunciationRate`, the one value saved to localStorage. Quiz progress isn't stored anywhere.
-- Dark mode is the `.dark` class on `#app`: `src/routes/style.css` overrides `--font-color`, `--link-color`, and `--box-color` under it and fades in the dark background image. Only colors that use those variables adapt.
+- **Script data** lives in `src/lib/scripts/`:
+  - `data/<id>.csv` has one row per character, with columns `char,[lower,]roman,ipa`.
+  - `registry.ts` lists every script with its id, display name, BCP 47 `lang`, `dir`, `cased`, `ready` or `planned`, and an optional `layout`. Planned scripts appear on the home page without a link.
+  - `layouts.ts` holds chart arrangements as data: sections, then rows, then cells. A cell is a glyph from the CSV (either case) or `null` for a gap, and `grid: true` keeps columns aligned (the kana table). A script without a layout gets the default from `resolve.ts`: for cased scripts the uppercase letters above the lowercase ones, otherwise one row in CSV order.
+- **Loading:** `src/lib/server/scripts.ts` bundles the CSVs with `import.meta.glob(..., { query: '?raw' })`, parses them with PapaParse, validates them with `validate.ts`, and returns `{ script, characters, layout }`. `src/routes/study/[id]/+layout.server.ts` passes that to both study pages, and the `+page.server.ts` files export `entries` so every ready script is prerendered. None of this reaches the browser.
+- **Chart page** (`/study/[id]`):
+  - `Chart.svelte` draws any layout as buttons.
+  - `selection.svelte.ts` tracks the previewed cell (mouse hover or keyboard focus) separately from the pinned one (click or tap; Escape unpins).
+  - `InfoPanel.svelte` shows the selection at a fixed size.
+  - On narrow screens a container query transposes grid sections. Their cells go into the page column by column, so focus order stays in gojūon order either way.
+- **Quiz** (`/study/[id]/quiz`):
+  - The logic is plain TypeScript in `quiz/quiz.ts`:
+    - answer normalization: NFKC, curly quotes to ASCII, trim, lowercase;
+    - questions for each case mode;
+    - never the same character twice in a row;
+    - score = answers given without revealing / all answers.
+  - `Quiz.svelte` accepts an answer as soon as it matches. Enter or the Reveal button shows the answer.
+  - For cased scripts, the learner picks Uppercase, Lowercase or Both, saved per script in localStorage by `storage.ts`.
+- **Displaying glyphs:** always go through `displayGlyph()` in `scripts/display.ts`, which draws combining marks such as Thai vowel signs on a dotted circle. Put the script's `lang` and `dir` on elements that contain its text.
+- **Theme:**
+  - Dark mode is the `dark` class on `<html>`. An inline script in `src/app.html` sets it before first paint from localStorage (`theme`) or the OS preference, and `theme/theme.svelte.ts` keeps it in sync and saves the user's choice.
+  - `src/app.css` defines the color variables for both themes; use them rather than hardcoded colors.
+  - A `<section>` directly inside `header`, `main` or `footer` is a card.
+- **Prerendering:** every page is rendered at build time, so code that uses `localStorage`, `window` or randomness must run in the browser (`onMount` or `$effect`), not while rendering.
 
-## Script data (`static/langs/<id>.csv`)
+## Script data rules
 
-Parsed by PapaParse with `header: true` and no comment handling, so every non-blank line after the header becomes a row.
+`validate.ts` enforces these, and `pnpm build` fails with a list of problems if any script breaks them:
 
-| Column          | Meaning                                                                                                                                                                                                        |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `char`          | The character; the uppercase form in bicameral scripts.                                                                                                                                                        |
-| `char2`         | Lowercase form. Bicameral scripts only; shown by `Euro.svelte`.                                                                                                                                                |
-| `Scholarly`     | Academic transliteration in the bicameral CSVs. No code reads it.                                                                                                                                              |
-| `roman`         | What the learner types. Lowercase (only the input is lowercased before comparing) and typable on a plain US keyboard: ASCII, no diacritics. Spell the sound, not the letter name (Greek Β is `v`, not `beta`). |
-| `ipa`           | IPA without slashes (the UI adds them), in standard notation such as `sˤ` rather than `ṣ`. May be empty.                                                                                                       |
-| `pronunciation` | Optional text for speech when `roman` isn't speakable. Arabic needs it because its Arabizi `roman` values (`7`, `9`, `3`, ...) would be read out as numbers.                                                   |
-
-Nothing validates these files, so keep to these rules:
-
-- One row per character, a non-empty `roman` in every row, and no `#` comment lines. A comment line becomes a quiz question that can't be answered, and a duplicated row is quizzed twice as often and can appear twice in a chart.
-- The `JP`, `Arabic`, `Bopomofo`, `Hangul`, and `Georgian` layouts place characters with `chars.find(({roman}) => roman === ...)`, so `roman` must be unique within those scripts or later duplicates silently drop out of the chart. `Euro` and `Thai` don't look characters up by `roman`, so shared romanizations are fine there.
+- Every row has a non-empty `char` and `roman`. The CSVs can't contain comments, because every non-blank line after the header is a row. Unknown columns are rejected.
+- `roman` is what the learner types: lowercase printable ASCII with no spaces. `'` and `"` are fine; the quiz turns iOS curly quotes back into them.
+- Spell the sound, not the letter name: Greek Β is `v`, not `beta`. Romanizations may repeat across rows.
+- Cased scripts have `lower` on every row, and uncased scripts on none.
+- No glyph appears in two rows, and every glyph appears in its layout exactly once.
+- `ipa` is optional and isn't displayed. It's kept for pronunciation features that may come back.
 
 ## Adding a script
 
-1. Research the script's traditional ordering and its most standard romanization (Hepburn, Pinyin, Revised Romanization, RTGS, ...), then write `static/langs/<id>.csv`. `<id>` is the URL segment and the key used when registering.
-2. Bicameral alphabets can reuse `Euro.svelte` (a `char` row above a `char2` row). Other scripts get their own layout that follows how the script is traditionally taught, as the existing ones do: gojūon grid, Bopomofo phonetic groups, Hangul consonant/vowel groups, Thai consonant classes, Arabic with `dir="rtl"`. Copy the hover and click-to-pin handlers from an existing layout and render `''` for empty cells.
-3. Register `<id>` in three places: the `languages` array in `src/routes/+page.svelte`, `pathMap` in `src/lib/Chart/Chart.svelte`, and `langMap` in `src/lib/pronunciation.js` (the BCP 47 tag for the speech voice).
-4. Changing a shared layout affects all of its scripts: `Euro` serves russian, greek, and armenian; `JP` serves hiragana and katakana.
+1. Write `src/lib/scripts/data/<id>.csv` in the order the script is traditionally taught. Use its most standard romanization (Hepburn, Pinyin, Revised Romanization, RTGS, ...), adapted so it can be typed.
+2. Add an entry to `registry.ts`. If the script is traditionally arranged in groups or a grid, add a layout to `layouts.ts`.
+3. Run `pnpm test` and `pnpm build`; they report anything inconsistent.
