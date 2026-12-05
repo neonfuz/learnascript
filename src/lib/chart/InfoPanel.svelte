@@ -33,7 +33,7 @@
 			{/if}
 		</div>
 		<div class="details">
-			<span>Type in the quiz</span>
+			<span class="visually-hidden">Type in the quiz</span>
 			<kbd>{character.roman}</kbd>
 			{#if character.ipa}
 				<span class="pronunciation">IPA /{character.ipa}/</span>
