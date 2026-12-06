@@ -20,29 +20,22 @@
 	<header>
 		<section>
 			<h1><a href={resolve('/')}>LEARN A SCRIPT . XYZ</a></h1>
+			<button
+				type="button"
+				class="theme-toggle"
+				aria-label="Dark mode"
+				aria-pressed={theme.dark}
+				title="Toggle dark mode"
+				onclick={() => theme.toggle()}
+			>
+				<span aria-hidden="true">🌓</span>
+			</button>
 		</section>
 	</header>
 
 	<main>
 		{@render children()}
 	</main>
-
-	<footer>
-		<p>
-			<span>WIP: website is online for testing,</span>
-			<span>not ready for general use</span>
-		</p>
-		<button
-			type="button"
-			class="theme-toggle"
-			aria-label="Dark mode"
-			aria-pressed={theme.dark}
-			title="Toggle dark mode"
-			onclick={() => theme.toggle()}
-		>
-			<span aria-hidden="true">🌓</span>
-		</button>
-	</footer>
 </div>
 
 <style>
@@ -56,33 +49,11 @@
 		text-decoration: underline;
 	}
 
-	/*
-	 * A bar along the bottom of the viewport. Sticky rather than fixed: it stays in the page
-	 * flow, so at the end of the page it sits below the content instead of covering it.
-	 */
-	footer {
-		position: sticky;
-		bottom: 0;
-		z-index: 2;
+	/* The title card, with the theme toggle beside the title. */
+	header > section {
 		display: flex;
 		align-items: center;
-		justify-content: center;
 		gap: 1rem;
-		min-height: 4rem;
-		margin-top: 1rem;
-		padding: 0.5rem 1rem;
-		background: var(--box-color);
-		box-shadow: var(--box-shadow);
-	}
-
-	footer p {
-		margin: 0;
-		max-width: none;
-		text-align: center;
-	}
-
-	footer p span {
-		display: inline-block;
 	}
 
 	.theme-toggle {

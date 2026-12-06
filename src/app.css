@@ -7,7 +7,7 @@
 :root {
 	/* Behind the tiled background image, shown until it loads. */
 	--page-color: #c1dee8;
-	/* Cards and the footer bar. */
+	/* Cards. */
 	--box-color: #eff5f9;
 	--box-shadow: 3px 3px 10px #0001, -3px -3px 10px #0001;
 	--font-color: #111;
@@ -98,8 +98,8 @@ main {
 	flex: 1 0 auto;
 }
 
-/* Any section directly in the header, main or footer is a card. */
-:is(header, main, footer) > section {
+/* Any section directly in the header or main is a card. */
+:is(header, main) > section {
 	width: fit-content;
 	max-width: calc(100% - 2rem);
 	margin: 1rem auto;
@@ -118,8 +118,7 @@ main {
 		transition: opacity 0.2s linear;
 	}
 
-	:is(header, main, footer) > section,
-	footer {
+	:is(header, main) > section {
 		transition: background-color 0.2s linear;
 	}
 }
