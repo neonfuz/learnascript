@@ -53,7 +53,7 @@ pnpm 11 refuses to run dependencies' build scripts unless `pnpm-workspace.yaml` 
 - **Theme:**
   - Dark mode is the `dark` class on `<html>`. An inline script in `src/app.html` sets it before first paint from localStorage (`theme`) or the OS preference, and `theme/theme.svelte.ts` keeps it in sync and saves the user's choice.
   - `src/app.css` defines the color variables for both themes; use them rather than hardcoded colors.
-  - A `<section>` directly inside `header`, `main` or `footer` is a card.
+  - A `<section>` directly inside `header` or `main` is a card. The dark mode toggle sits in the header card beside the title.
 - **Prerendering:** every page is rendered at build time, so code that uses `localStorage`, `window` or randomness must run in the browser (`onMount` or `$effect`), not while rendering.
 
 ## Script data rules
