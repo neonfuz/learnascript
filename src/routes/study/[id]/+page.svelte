@@ -166,6 +166,7 @@
 	}
 
 	.chart-area {
+		container-type: inline-size;
 		min-width: 0;
 	}
 
