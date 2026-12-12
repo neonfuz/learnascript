@@ -82,7 +82,7 @@
 	</button>
 {/snippet}
 
-<div class="chart" lang={script.lang} dir={script.dir}>
+<div class="chart" class:bopomofo={script.id === 'bopomofo'} lang={script.lang} dir={script.dir}>
 	<!-- Not keyed: a glyph can appear more than once. -->
 	{#each layout as section, index (index)}
 		<div class="section" class:grid-section={section.grid}>
@@ -140,6 +140,22 @@
 		align-items: center;
 		gap: 1.25rem;
 		width: 100%;
+	}
+
+	/* Once both columns fit, place Initials beside the shorter Medials and Finals. */
+	@container (width >= 30rem) {
+		.bopomofo {
+			display: grid;
+			grid-template-columns: max-content max-content;
+			grid-template-rows: auto 1fr;
+			justify-content: center;
+			align-items: start;
+			column-gap: clamp(1.25rem, 100cqi - 28.75rem, 3rem);
+		}
+
+		.bopomofo .section:first-child {
+			grid-row: span 2;
+		}
 	}
 
 	.section {
