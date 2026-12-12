@@ -27,6 +27,13 @@
 	--success-color: #17703a;
 	--error-color: #b3261e;
 
+	/* Homepage stationery palette */
+	--paper: #faf9f5;
+	--ink: #202435;
+	--caption: #616572;
+	--card: #fff;
+	--rule: #dfdfd9;
+	--marker: #ff633e;
 	color-scheme: light;
 	background-color: var(--page-color);
 	color: var(--font-color);
@@ -52,6 +59,12 @@
 	--success-color: #6fd08f;
 	--error-color: #ff8a80;
 
+	--paper: #191a22;
+	--ink: #faf9f5;
+	--caption: #c0c1cd;
+	--card: #262833;
+	--rule: #414351;
+	--marker: #ff805f;
 	color-scheme: dark;
 }
 
