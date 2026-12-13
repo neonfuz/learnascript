@@ -5,53 +5,38 @@
  */
 
 :root {
-	/* Behind the tiled background image, shown until it loads. */
-	--page-color: #c1dee8;
-	/* Cards. */
-	--box-color: #eff5f9;
-	--box-shadow: 3px 3px 10px #0001, -3px -3px 10px #0001;
-	--font-color: #111;
-	/* Secondary text: hints, captions. */
-	--muted-color: #4d5a66;
-	--link-color: #1747c7;
-	/* Borders of buttons, inputs and chart cells (3:1 against --box-color). */
-	--border-color: #7a8b99;
-	--button-color: #fff;
-	--button-hover-color: #e2ecf4;
-	--input-color: #fff;
-	/* Primary actions (the Study button) and the pinned chart cell. */
-	--accent-color: #1747c7;
-	--accent-text-color: #fff;
-	--highlight-color: #d6e4ff;
-	--focus-color: #1747c7;
 	--success-color: #17703a;
 	--error-color: #b3261e;
 
+	--focus-color: #ae3919;
+	--field-border: #898891;
+	--shadow: 0 3px 0 #2024350b, 0 4px 10px #20243505;
+	--paper: #faf9f5;
+	--ink: #202435;
+	--caption: #616572;
+	--card: #fff;
+	--rule: #dfdfd9;
+	--marker: #ff633e;
 	color-scheme: light;
-	background-color: var(--page-color);
-	color: var(--font-color);
+	background-color: var(--paper);
+	color: var(--ink);
 	font-family: 'Inter Variable', Inter, system-ui, sans-serif;
 	line-height: 1.4;
 }
 
 :root.dark {
-	--page-color: #2f3d5d;
-	--box-color: #333;
-	--box-shadow: 3px 3px 10px #0004, -3px -3px 10px #0002;
-	--font-color: #ddd;
-	--muted-color: #aaa;
-	--link-color: #7ab8ff;
-	--border-color: #8a8a8a;
-	--button-color: #444;
-	--button-hover-color: #505050;
-	--input-color: #262626;
-	--accent-color: #7ab8ff;
-	--accent-text-color: #111;
-	--highlight-color: #24456b;
-	--focus-color: #7ab8ff;
+	--focus-color: #ff997e;
+	--field-border: #9494a0;
+	--shadow: 0 3px 0 #0003;
 	--success-color: #6fd08f;
 	--error-color: #ff8a80;
 
+	--paper: #191a22;
+	--ink: #faf9f5;
+	--caption: #c0c1cd;
+	--card: #262833;
+	--rule: #414351;
+	--marker: #ff805f;
 	color-scheme: dark;
 }
 
@@ -65,64 +50,87 @@ body {
 	margin: 0;
 }
 
-/* Layout shell (src/routes/+layout.svelte). */
+[data-script] {
+	--tint: #ffdfcc;
+	--glyph: #a74018;
+}
+[data-script='armenian'] {
+	--tint: #e3defe;
+	--glyph: #5941a5;
+}
+[data-script='bopomofo'] {
+	--tint: #d0eee3;
+	--glyph: #176c57;
+}
+[data-script='russian'] {
+	--tint: #ffe9ac;
+	--glyph: #8c540b;
+}
+[data-script='georgian'] {
+	--tint: #fad9e5;
+	--glyph: #9d365c;
+}
+[data-script='greek'] {
+	--tint: #d4e7ff;
+	--glyph: #2859a4;
+}
+[data-script='hangul'] {
+	--tint: #fbd6ca;
+	--glyph: #ac3f32;
+}
+[data-script='hiragana'] {
+	--tint: #e2eec5;
+	--glyph: #4b691c;
+}
+[data-script='katakana'] {
+	--tint: #f0dafa;
+	--glyph: #82439b;
+}
+[data-script='thai'] {
+	--tint: #c9edf2;
+	--glyph: #176675;
+}
 
+[data-script] {
+	--tone: var(--glyph);
+	--wash: var(--tint);
+}
+.dark [data-script] {
+	--tone: var(--tint);
+	--wash: color-mix(in srgb, var(--glyph) 48%, var(--card));
+}
 .app {
-	display: flex;
-	flex-direction: column;
-	min-height: 100vh;
-	min-height: 100dvh;
+	width: min(70rem, 92%);
+	margin: auto;
 	text-align: center;
+	padding-bottom: 3rem;
 }
-
-.background {
-	position: fixed;
-	inset: 0;
-	z-index: -1;
-	background: url('/background.png') top / 36rem repeat;
+.sheet {
+	background: var(--card);
+	border: 1px solid var(--rule);
+	border-radius: 1.2rem;
+	box-shadow: var(--shadow);
 }
-
-.background::before {
+.page-title {
+	font-size: clamp(1.85rem, 4vw, 3rem);
+	font-weight: 770;
+	letter-spacing: -0.055em;
+	line-height: 1.15;
+	text-wrap: balance;
+}
+.page-title span {
+	position: relative;
+	display: inline-block;
+}
+.page-title span::after {
 	content: '';
 	position: absolute;
-	inset: 0;
-	background: url('/background-dark.png') top / 36rem repeat;
-	opacity: 0;
+	inset: auto -2% -0.13em;
+	height: 0.18em;
+	border-radius: 50%;
+	border-top: 0.09em solid var(--marker);
+	transform: rotate(-2deg);
 }
-
-:root.dark .background::before {
-	opacity: 1;
-}
-
-main {
-	flex: 1 0 auto;
-}
-
-/* Any section directly in the header or main is a card. */
-:is(header, main) > section {
-	width: fit-content;
-	max-width: calc(100% - 2rem);
-	margin: 1rem auto;
-	padding: 1rem;
-	border-radius: 0.5em;
-	background: var(--box-color);
-	box-shadow: var(--box-shadow);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-	.app {
-		transition: color 0.2s linear;
-	}
-
-	.background::before {
-		transition: opacity 0.2s linear;
-	}
-
-	:is(header, main) > section {
-		transition: background-color 0.2s linear;
-	}
-}
-
 /* Text */
 
 p {
@@ -157,7 +165,7 @@ h3 {
 
 a,
 a:visited {
-	color: var(--link-color);
+	color: var(--ink);
 }
 
 :focus-visible {
@@ -165,69 +173,51 @@ a:visited {
 	outline-offset: 2px;
 }
 
-/* Buttons. `.button` makes a link look like a button; add `.primary` for the main action. */
-
 button,
 .button {
 	display: inline-block;
-	padding: 0.4em 0.8em;
-	border: 2px solid var(--border-color);
-	border-radius: 0.4em;
-	background: var(--button-color);
-	box-shadow: var(--box-shadow);
-	color: var(--font-color);
+	padding: 0.75rem 1.1rem;
+	border: 1px solid var(--rule);
+	border-radius: 0.8rem;
+	background: var(--card);
+	color: var(--ink);
 	font: inherit;
-	font-size: 1.2em;
-	font-weight: bold;
-	line-height: 1.2;
+	font-weight: 650;
+	letter-spacing: -0.02em;
+	line-height: 1.25;
 	text-decoration: none;
 	cursor: pointer;
 }
-
-a.button:visited {
-	color: var(--font-color);
-}
-
 :is(button, .button):hover {
-	background: var(--button-hover-color);
-	text-decoration: underline;
+	background: var(--paper);
+	border-color: var(--ink);
 }
-
-:is(button, .button).primary,
-a.button.primary:visited {
-	border-color: var(--accent-color);
-	background: var(--accent-color);
-	color: var(--accent-text-color);
+:is(button, .button).primary {
+	color: var(--paper);
+	background: var(--ink);
+	border-color: var(--ink);
 }
-
 :is(button, .button).primary:hover {
-	background: color-mix(in srgb, var(--accent-color) 85%, var(--font-color));
+	background: var(--marker);
+	color: #171824;
+	border-color: var(--marker);
 }
-
 button:disabled {
-	opacity: 0.6;
+	opacity: 0.55;
 	cursor: not-allowed;
-	text-decoration: none;
 }
-
-/* Text inputs */
-
-input:is(:not([type]), [type='text'], [type='search'], [type='email'], [type='url']),
-textarea {
-	padding: 0.4em 0.6em;
-	border: 2px solid var(--border-color);
-	border-radius: 0.4em;
-	background: var(--input-color);
-	color: var(--font-color);
+input {
+	accent-color: var(--tone, var(--ink));
+}
+input[type='text'],
+input[type='number'] {
+	padding: 0.55rem;
+	border: 1px solid var(--field-border);
+	border-radius: 0.65rem;
+	background: var(--card);
+	color: var(--ink);
 	font: inherit;
-	font-size: 1.2em;
 }
-
-::placeholder {
-	color: var(--muted-color);
-	opacity: 1;
-}
-
 /* Hidden visually but read by screen readers. */
 .visually-hidden {
 	position: absolute;
@@ -236,4 +226,15 @@ textarea {
 	overflow: hidden;
 	clip-path: inset(50%);
 	white-space: nowrap;
+}
+.back {
+	display: block;
+	width: fit-content;
+	color: var(--caption);
+	font-weight: 600;
+	font-size: 0.925rem;
+	text-decoration: none;
+}
+.back:hover {
+	text-decoration: underline;
 }

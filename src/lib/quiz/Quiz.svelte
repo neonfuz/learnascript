@@ -115,7 +115,7 @@
 	}
 </script>
 
-<div class="quiz">
+<div class="quiz sheet">
 	{#if script.cased && !practice}
 		<fieldset class="case">
 			<legend>Letters</legend>
@@ -137,7 +137,7 @@
 	{/if}
 
 	{#if quiz?.practice?.retry && !question && quiz.score.total}
-		<h3 bind:this={result} tabindex="-1" aria-describedby="practice-score">Practice complete</h3>
+		<h2 bind:this={result} tabindex="-1" aria-describedby="practice-score">Practice complete</h2>
 		<p id="practice-score">{quiz.score.correct} of {quiz.score.total} correct without revealing.</p>
 		{#if quiz.practice.retry.length}
 			<p>
@@ -149,7 +149,9 @@
 				Retry revealed characters
 			</button>
 		{/if}
-		<button type="button" onclick={() => beginRound()}>Practice selection again</button>
+		<button class="primary" type="button" onclick={() => beginRound()}>
+			Practice selection again
+		</button>
 	{:else if quiz && !question}
 		<p class="empty">There are no characters to quiz yet.</p>
 	{:else}
@@ -201,7 +203,12 @@
 		</div>
 
 		<div class="controls">
-			<button type="button" onclick={showAnswer} disabled={!question || quiz?.revealed}>
+			<button
+				class="primary"
+				type="button"
+				onclick={showAnswer}
+				disabled={!question || quiz?.revealed}
+			>
 				Reveal
 			</button>
 			<p class="score">
@@ -219,6 +226,8 @@
 
 <style>
 	.quiz {
+		padding: clamp(0.85rem, 3vw, 1.5rem);
+
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -229,15 +238,6 @@
 		margin: 0;
 		max-width: none;
 		text-align: center;
-	}
-
-	.visually-hidden {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
 	}
 
 	.case {
@@ -260,7 +260,11 @@
 	.case-options {
 		display: flex;
 		border-radius: 0.4em;
-		box-shadow: var(--box-shadow);
+		border: 1px solid var(--rule);
+		max-width: 100%;
+		font-size: clamp(0.75rem, 3.5vw, 0.9rem);
+		flex-wrap: wrap;
+		justify-content: center;
 		overflow: hidden;
 	}
 
@@ -277,13 +281,14 @@
 	}
 
 	.case-options label:has(input:checked) {
-		background: color-mix(in srgb, var(--link-color) 18%, transparent);
+		background: var(--wash);
+		color: var(--tone);
 		font-weight: bold;
 	}
 
 	.case-options input {
 		margin: 0;
-		accent-color: var(--link-color);
+		accent-color: var(--tone);
 	}
 
 	.question {
@@ -291,8 +296,12 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		min-width: 1.4em;
-		height: 1.4em;
+		width: 100%;
+		border-radius: 0.9rem;
+		color: var(--tone);
+		background: var(--wash);
+		margin-bottom: 0.5rem;
+		height: 1.45em;
 		font-size: clamp(6rem, 35vw, 9rem);
 		line-height: 1;
 	}
@@ -301,30 +310,11 @@
 		font-weight: bold;
 	}
 
-	.answer {
-		box-sizing: border-box;
-		width: min(100%, 14rem);
-		padding: 0.35em 0.5em;
-		border: 2px solid color-mix(in srgb, var(--font-color) 35%, transparent);
-		border-radius: 0.4em;
-		background: color-mix(in srgb, var(--box-color) 80%, white);
-		color: var(--font-color);
-		/* At least 16px, or iOS zooms in on focus. */
-		font: inherit;
+	input.answer {
+		width: 100%;
 		font-size: 1.5rem;
 		text-align: center;
 	}
-
-	:global(:root.dark) .answer {
-		background: color-mix(in srgb, var(--box-color) 80%, black);
-	}
-
-	.answer:focus-visible {
-		border-color: var(--link-color);
-		outline: 2px solid color-mix(in srgb, var(--link-color) 40%, transparent);
-		outline-offset: 1px;
-	}
-
 	.feedback {
 		display: flex;
 		align-items: center;
@@ -337,15 +327,19 @@
 	}
 
 	.correct {
-		opacity: 0.8;
+		color: var(--success-color);
+		font-weight: 550;
 	}
 
 	.controls {
+		width: 100%;
+		border-top: 1px solid var(--rule);
+		padding-top: 1rem;
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		justify-content: center;
-		gap: 0.75rem 1.5rem;
+		justify-content: space-between;
+		gap: 0.5rem;
 	}
 
 	button:disabled {
@@ -355,10 +349,12 @@
 	}
 
 	.score {
-		font-size: 1.1rem;
+		color: var(--caption);
 	}
 
 	.score-value {
+		color: var(--ink);
+		margin-left: 0.4rem;
 		font-weight: bold;
 		font-variant-numeric: tabular-nums;
 	}

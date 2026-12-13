@@ -45,7 +45,8 @@
 </svelte:head>
 
 <section class="study">
-	<h2>{data.script.name}</h2>
+	<a class="back" href={resolve('/')}>← All scripts</a>
+	<h1 class="page-title"><span>{data.script.name.split(' (')[0]}</span> chart</h1>
 	{#if data.script.id === 'arabic'}
 		<p class="typing-note">
 			Some Arabic sounds use numbers in this quiz. Type <kbd>7</kbd> for
@@ -89,10 +90,11 @@
 		{/if}
 	</div>
 
-	<div class="explorer">
+	<div class="explorer sheet">
 		<div class="panel">
 			<InfoPanel
 				script={data.script}
+				sample={data.characters.slice(0, 3)}
 				glyph={selection.shown}
 				character={selection.shown === null ? undefined : glyphs.get(selection.shown)}
 			/>
@@ -105,12 +107,23 @@
 
 <style>
 	.study {
-		width: calc(100% - 2rem);
-		max-width: 60rem;
+		max-width: 64rem;
+		margin: 1.4rem auto;
 	}
 
-	h2 {
-		margin-bottom: 0.75rem;
+	h1 {
+		margin: 1rem 0 1.4rem;
+	}
+	.batch-hint {
+		color: var(--caption);
+	}
+	.typing-note {
+		background: var(--wash);
+		color: var(--tone);
+		border-radius: 0.8rem;
+		font-size: 0.94rem;
+		max-width: 60ch;
+		padding: 0.7rem 1rem;
 	}
 
 	.typing-note {
@@ -139,7 +152,8 @@
 	}
 
 	.batch-controls {
-		margin-bottom: 1.25rem;
+		margin-bottom: 1.65rem;
+		min-height: 3rem;
 	}
 
 	input[type='number'] {
@@ -149,14 +163,15 @@
 	}
 
 	.study-link {
-		padding: 0.5em 2em;
+		padding-inline: 1.6rem;
 	}
 
 	/* Narrow screens: the info panel above the chart, kept in view while scrolling it. */
 	.explorer {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: clamp(0.75rem, 2vw, 2rem);
+		padding: clamp(0.5rem, 2.5vw, 2rem);
 	}
 
 	.panel {

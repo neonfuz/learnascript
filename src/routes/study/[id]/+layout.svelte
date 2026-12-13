@@ -4,7 +4,7 @@
 	let { data, children }: LayoutProps = $props();
 </script>
 
-{@render children()}
+<div data-script={data.script.id}>{@render children()}</div>
 
 {#if data.script.id === 'hiragana' || data.script.id === 'katakana'}
 	<p class="audio-credit">
@@ -17,9 +17,10 @@
 
 <style>
 	.audio-credit {
-		color: var(--muted-color);
+		color: var(--caption);
 		font-size: 0.875rem;
-		margin-inline: auto;
+		margin: 2rem auto;
+		max-width: 60ch;
 		text-align: center;
 	}
 </style>
