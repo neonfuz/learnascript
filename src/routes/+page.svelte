@@ -68,14 +68,16 @@
 	</svg>
 </div>
 <ul class="choices" role="list">
-	{#each data.choices as { id, label, lang, dir, sample, count } (id)}
+	{#each data.choices as { id, label, language, lang, dir, sample, count } (id)}
 		<li data-script={id}>
 			<a href={resolve('/study/[id]', { id })}>
 				<span class="sample" {lang} {dir} aria-hidden="true">
 					{sample.map(displayGlyph).join(' ')}
 				</span>
 				<span class="details">
-					<strong>{label}</strong><small>{count} characters</small>
+					<strong>{label}</strong>
+					<span class="language">{language}</span>
+					<small>{count} characters</small>
 					<svg
 						width="20"
 						height="20"
@@ -159,8 +161,12 @@
 		padding: 0;
 		text-align: left;
 	}
+	.choices li {
+		display: grid;
+	}
 	.choices a {
-		display: block;
+		display: flex;
+		flex-direction: column;
 		overflow: hidden;
 		background: var(--card);
 		border: 1px solid var(--rule);
@@ -195,6 +201,7 @@
 		color: var(--tone);
 	}
 	.details {
+		flex: 1;
 		display: grid;
 		grid-template-columns: 1fr auto;
 		align-items: center;
@@ -205,13 +212,18 @@
 		font-size: 1.15rem;
 		letter-spacing: -0.035em;
 	}
+	.language {
+		color: var(--tone);
+		font-size: 0.9rem;
+		font-weight: 550;
+	}
 	small {
 		font-size: 0.875rem;
 		color: var(--caption);
 	}
 	.details svg {
 		grid-column: 2;
-		grid-row: 1/3;
+		grid-row: 1/4;
 	}
 	.planned {
 		margin-top: 2.5rem;
