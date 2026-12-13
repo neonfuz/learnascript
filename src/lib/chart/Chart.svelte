@@ -87,7 +87,7 @@
 	{#each layout as section, index (index)}
 		<div class="section" class:grid-section={section.grid}>
 			{#if section.title}
-				<h3 lang="en" dir="ltr">{section.title}</h3>
+				<h2 lang="en" dir="ltr">{section.title}</h2>
 			{/if}
 
 			{#if section.grid}
@@ -168,9 +168,10 @@
 		width: 100%;
 	}
 
-	h3 {
+	h2 {
 		margin: 0 0 0.5rem;
-		font-size: 1.1rem;
+		font-size: 1rem;
+		letter-spacing: -0.025em;
 	}
 
 	/* As wide as the longest row, centered under the title; rows start at the inline start. */
@@ -229,11 +230,11 @@
 		min-width: var(--cell-min);
 		min-height: var(--cell-min);
 		padding: 0.25rem;
-		border: 1px solid color-mix(in srgb, var(--border-color) 45%, transparent);
-		border-radius: 0.4rem;
-		background: var(--button-color);
+		border: 1px solid var(--rule);
+		border-radius: 0.65rem;
+		background: var(--paper);
 		box-shadow: none;
-		color: var(--font-color);
+		color: var(--ink);
 		font-size: 1.6rem;
 		font-weight: normal;
 		line-height: 1.2;
@@ -247,13 +248,16 @@
 	}
 
 	.cell:hover {
-		background: var(--button-hover-color);
+		background: var(--wash);
+		color: var(--tone);
 		text-decoration: none;
 	}
 
 	.cell[aria-pressed='true'] {
-		border: 2px solid var(--accent-color);
-		background: var(--highlight-color);
+		border-color: var(--tone);
+		box-shadow: inset 0 0 0 1px var(--tone);
+		color: var(--tone);
+		background: var(--wash);
 	}
 
 	.cell.empty {

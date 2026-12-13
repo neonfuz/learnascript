@@ -9,13 +9,14 @@
 
 	interface Props {
 		script: Script;
+		sample: readonly Character[];
 		/** The glyph to show, or `null` for none. */
 		glyph: string | null;
 		/** The glyph's character in the script's data. */
 		character: Character | undefined;
 	}
 
-	let { script, glyph, character }: Props = $props();
+	let { script, sample, glyph, character }: Props = $props();
 
 	/** The other case of the glyph, for cased scripts. */
 	const otherCase = $derived.by(() => {
@@ -40,6 +41,9 @@
 			{/if}
 		</div>
 	{:else}
+		<span aria-hidden="true" class="sample" lang={script.lang} dir={script.dir}>
+			{sample.map(({ char, lower }) => displayGlyph(lower ?? char)).join(' ')}
+		</span>
 		<span class="hint">Select a character to see what to type.</span>
 	{/if}
 </div>
@@ -53,10 +57,10 @@
 		gap: 0.5rem 1rem;
 		width: 100%;
 		min-height: 6.25rem;
-		padding: 0.5rem;
-		border: 2px solid var(--border-color);
+		padding: 0.8rem;
+		color: var(--tone);
 		border-radius: 1rem;
-		background: var(--box-color);
+		background: var(--wash);
 	}
 
 	.forms {
@@ -85,15 +89,22 @@
 			monospace;
 	}
 
+	.sample {
+		font-size: 2.15rem;
+		font-weight: 550;
+		white-space: nowrap;
+	}
 	.hint,
 	.pronunciation {
-		color: var(--muted-color);
+		font-size: 0.95rem;
+		font-weight: 550;
+		max-width: 18ch;
 	}
 
 	@media (width >= 48rem) {
 		.info {
 			flex-direction: column;
-			width: 11rem;
+			width: clamp(11rem, 20vw, 14rem);
 			min-height: 13rem;
 		}
 
