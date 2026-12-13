@@ -11,7 +11,7 @@ export const load: PageServerLoad = () => ({
 			count: characters.length,
 			id,
 			label: name.split(' (')[0],
-			language: lang === 'zh-TW' ? 'Mandarin Chinese' : languageNames.of(lang),
+			language: languageNames.of(lang),
 			lang,
 			dir,
 			sample: characters.slice(0, 3).map(({ char, lower }) => lower ?? char)
