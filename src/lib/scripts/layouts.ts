@@ -2,6 +2,37 @@ import type { Layout } from '#lib/scripts/types.js';
 
 /** Chart arrangements for the scripts that don't use the default one (see `Script.layout`). */
 export const layouts = {
+	hindi: [
+		{
+			title: 'Vowels',
+			rows: [
+				['अ', 'आ', 'इ', 'ई', 'उ', 'ऊ', 'ऋ'],
+				['ए', 'ऐ', 'ओ', 'औ']
+			]
+		},
+		{
+			title: 'Vowel Signs (Matras)',
+			rows: [
+				['ा', 'ि', 'ी', 'ु', 'ू', 'ृ'],
+				['े', 'ै', 'ो', 'ौ']
+			]
+		},
+		{ title: 'Other Signs', rows: [['ं', 'ँ', 'ः']] },
+		{
+			title: 'Consonants',
+			rows: [
+				['क', 'ख', 'ग', 'घ', 'ङ'],
+				['च', 'छ', 'ज', 'झ', 'ञ'],
+				['ट', 'ठ', 'ड', 'ढ', 'ण'],
+				['त', 'थ', 'द', 'ध', 'न'],
+				['प', 'फ', 'ब', 'भ', 'म'],
+				['य', 'र', 'ल', 'व'],
+				['श', 'ष', 'स', 'ह']
+			]
+		},
+		{ title: 'Consonants with Nukta', rows: [['क़', 'ख़', 'ग़', 'ज़', 'ड़', 'ढ़', 'फ़']] },
+		{ title: 'Common Conjuncts', rows: [['क्ष', 'त्र', 'ज्ञ', 'श्र']] }
+	],
 	hiragana: [
 		{
 			grid: true,

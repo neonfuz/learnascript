@@ -43,7 +43,8 @@ export const scripts: readonly Script[] = [
 		lang: 'hi',
 		dir: 'ltr',
 		cased: false,
-		status: 'planned'
+		status: 'ready',
+		layout: layouts.hindi
 	},
 	{
 		id: 'georgian',
