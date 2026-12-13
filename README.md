@@ -2,7 +2,7 @@
 
 Flashcards for learning writing systems, live at [learnascript.xyz](https://learnascript.xyz). Pick a script and browse its chart; hover over or tap a character to see its romanization. Then take the quiz: type the romanization of each character you're shown.
 
-Scripts: Arabic, Armenian, Bopomofo, Cyrillic (Russian), Devanagari (Hindi), Georgian, Greek, Hangul, Hiragana, Katakana and Thai.
+Scripts: Arabic, Armenian, Bopomofo, Cyrillic (Russian), Devanagari (Hindi), Georgian, Greek, Hangul, Hebrew, Hiragana, Katakana and Thai.
 
 ## Development
 

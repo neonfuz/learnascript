@@ -42,6 +42,15 @@ describe('script data', () => {
 		expect(validateScript(script, characters, resolveLayout(script, characters))).toEqual([]);
 	});
 
+	it('keeps Hebrew final forms paired with their regular readings', () => {
+		const readings = new Map(loadCharacters('hebrew').map(({ char, roman }) => [char, roman]));
+		for (const [index, final] of [...'ךםןףץ'].entries()) {
+			const regular = readings.get('כמנפצ'[index]);
+			expect(regular).toBeDefined();
+			expect(readings.get(final)).toBe(regular);
+		}
+	});
+
 	it('pairs Hindi vowel signs with their independent vowel readings', () => {
 		const readings = new Map(loadCharacters('hindi').map(({ char, roman }) => [char, roman]));
 		// The inherent vowel अ has no corresponding sign.

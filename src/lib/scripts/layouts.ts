@@ -2,6 +2,11 @@ import type { Layout } from '#lib/scripts/types.js';
 
 /** Chart arrangements for the scripts that don't use the default one (see `Script.layout`). */
 export const layouts = {
+	hebrew: [
+		{ title: 'Letters', rows: [[...'אבגדהוזחטיכלמנסעפצקרשת']] },
+		{ title: 'Final Forms', rows: [[...'ךםןףץ']] },
+		{ title: 'Dotted Forms', rows: [['בּ', 'כּ', 'פּ', 'שׁ', 'שׂ']] }
+	],
 	hindi: [
 		{
 			title: 'Vowels',
