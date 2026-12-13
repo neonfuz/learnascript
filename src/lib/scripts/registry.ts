@@ -66,6 +66,15 @@ export const scripts: readonly Script[] = [
 		layout: layouts.hangul
 	},
 	{
+		id: 'hebrew',
+		name: 'Hebrew (Hebrew)',
+		lang: 'he',
+		dir: 'rtl',
+		cased: false,
+		status: 'ready',
+		layout: layouts.hebrew
+	},
+	{
 		id: 'hiragana',
 		name: 'Hiragana (Japanese)',
 		lang: 'ja',
