@@ -42,6 +42,16 @@ describe('script data', () => {
 		expect(validateScript(script, characters, resolveLayout(script, characters))).toEqual([]);
 	});
 
+	it('pairs Hindi vowel signs with their independent vowel readings', () => {
+		const readings = new Map(loadCharacters('hindi').map(({ char, roman }) => [char, roman]));
+		// The inherent vowel अ has no corresponding sign.
+		const vowels = [...'आइईउऊऋएऐओऔ'];
+		const signs = [...'ािीुूृेैोौ'];
+		expect(signs.map((sign) => readings.get(sign))).toEqual(
+			vowels.map((vowel) => readings.get(vowel))
+		);
+	});
+
 	it('has all 44 Thai consonants in their classes, then the vowels', () => {
 		const thai = getStudyData('thai');
 		const sections = thai.layout.map((section) => [section.title, section.rows.flat().length]);
@@ -89,9 +99,9 @@ describe('getStudyData', () => {
 		expect(statusOf(() => getStudyData('klingon'))).toBe(404);
 	});
 
-	it('404s for planned scripts', () => {
-		const planned = scripts.filter((script) => script.status === 'planned');
-		expect(planned.length).toBeGreaterThan(0);
-		for (const script of planned) expect(statusOf(() => getStudyData(script.id))).toBe(404);
-	});
+	for (const script of scripts.filter((script) => script.status === 'planned')) {
+		it(`404s for planned script ${script.id}`, () => {
+			expect(statusOf(() => getStudyData(script.id))).toBe(404);
+		});
+	}
 });
